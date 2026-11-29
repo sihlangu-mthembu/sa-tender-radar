@@ -3,7 +3,7 @@
 
 Built on **Activepieces Cloud** (runs 24/7, no server) · TypeScript code step · built-in AI step · Gmail
 
-## ▶ Demo video (2 min, captioned, no sound)
+## ▶ Demo video (2 min, captioned, with original maskandi-style music)
 [![SA Tender Radar demo video](docs/demo-poster.jpg)](docs/demo.mp4)
 
 Click the image to play the video on GitHub, or [download it](https://github.com/sihlangu-mthembu/sa-tender-radar/raw/main/docs/demo.mp4). Every figure in it comes from a live run on 19 November 2026: 462 open tenders scanned, 15 shortlisted, and 2 GO / 6 MAYBE / 7 NO-GO emailed in about 1.5 minutes.
