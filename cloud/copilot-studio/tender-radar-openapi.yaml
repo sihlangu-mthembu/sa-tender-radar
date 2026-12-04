@@ -1,0 +1,72 @@
+swagger: "2.0"
+info:
+  title: SA Tender Radar
+  description: Shortlist of open South African government tenders (National Treasury eTenders), scored against a company profile.
+  version: "1.0"
+host: tender-radar-5ff149cc.azurewebsites.net
+basePath: /api
+schemes: [https]
+produces: [application/json]
+paths:
+  /shortlist:
+    get:
+      operationId: GetTenderShortlist
+      summary: Get a shortlist of open tenders that fit a company profile
+      description: Fetches tenders published in the last few days, scores each one against the industries, provinces and CIDB grade given, and returns the best matches with the reasons for each score.
+      parameters:
+        - name: industries
+          in: query
+          type: string
+          required: false
+          description: "Comma-separated industries, e.g. 'Construction & Civil Works, Engineering & Electrical'. Options: Construction & Civil Works, ICT & Software, Security Services, Cleaning & Facilities Management, Medical & Pharmaceutical, Consulting & Advisory, Engineering & Electrical, Transport & Fleet, Catering & Events, Training & Education, Printing, Stationery & Office, Legal Services, Financial Services, Energy & Water."
+        - name: provinces
+          in: query
+          type: string
+          required: false
+          description: "Comma-separated South African provinces, e.g. 'Gauteng, Western Cape'."
+        - name: cidb
+          in: query
+          type: integer
+          required: false
+          description: CIDB grade of the company, 0 to 9 (0 = not CIDB graded). Tenders that need a higher grade are marked down.
+        - name: days
+          in: query
+          type: integer
+          required: false
+          description: How many days of newly published tenders to search, 0 to 3. Default 2.
+        - name: size
+          in: query
+          type: integer
+          required: false
+          description: Maximum number of tenders to return, 1 to 30. Default 15.
+      responses:
+        "200":
+          description: Shortlist
+          schema:
+            type: object
+            properties:
+              run_date: { type: string }
+              fetched: { type: integer, description: Tenders fetched from eTenders }
+              open_count: { type: integer, description: Tenders still open }
+              shortlist_count: { type: integer }
+              shortlist:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    title: { type: string }
+                    buyer: { type: string }
+                    buyer_type: { type: string }
+                    province: { type: string }
+                    industry: { type: string }
+                    cidb_grade: { type: string }
+                    value_band: { type: string }
+                    closing_date: { type: string }
+                    days_left: { type: integer }
+                    briefing_compulsory: { type: string }
+                    briefing_date: { type: string }
+                    requirement_flags: { type: string }
+                    fit_score: { type: integer }
+                    fit_reasons: { type: string }
+                    reference: { type: string }
+                    link: { type: string }
