@@ -1,0 +1,8 @@
+{
+  "name": "tender-radar-azure",
+  "version": "1.0.0",
+  "description": "SA Tender Radar shortlist API on Azure Functions (Flex Consumption, Node.js)",
+  "type": "module",
+  "main": "src/functions/*.js",
+  "dependencies": { "@azure/functions": "^4.5.0" }
+}

@@ -1,0 +1,5 @@
+node_modules/
+cloud/azure-functions/src/core/
+cloud/aws-lambda/src/core/
+cloud/aws-lambda/.aws-sam/
+samconfig.toml

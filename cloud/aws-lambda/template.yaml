@@ -1,0 +1,22 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SA Tender Radar shortlist API on AWS Lambda (Node.js 22, function URL)
+
+Resources:
+  TenderRadarFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: tender-radar-shortlist
+      CodeUri: src/
+      Handler: index.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 300          # the eTenders API is slow and flaky; the core retries pages with back-off
+      FunctionUrlConfig:
+        AuthType: NONE      # public demo endpoint: it only returns public tender data
+
+Outputs:
+  ShortlistUrl:
+    Description: Tender Radar shortlist API
+    Value: !GetAtt TenderRadarFunctionUrl.FunctionUrl

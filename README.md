@@ -63,6 +63,24 @@ Top matches included a Microsoft Dynamics licence renewal (National Youth Develo
 - **Payload limits respected.** Activepieces drops step outputs that are too large, so the fetch step passes on counts, summary stats and the shortlist rather than all ~460 tenders (≈15 KB instead of ≈700 KB).
 - **Configurable per client.** Industries, provinces, CIDB grade and shortlist size are step inputs, so a new client takes about a minute.
 
+## Run it in the cloud: Azure Functions and AWS Lambda
+
+The same classifier also runs as a small serverless API on **Microsoft Azure** and **Amazon Web Services**, so a firm can pull its shortlist into any system (a spreadsheet, Power Automate, a CRM) without email.
+
+```
+GET <api>/shortlist?industries=Construction%20%26%20Civil%20Works&provinces=Gauteng&cidb=6&days=2&size=15
+→ { fetched, open_count, shortlist_count, stats, shortlist: [ { title, buyer, province, cidb_grade, closing_date,
+    briefing_compulsory, fit_score, fit_reasons, link, ... } ] }
+```
+
+| Folder | Platform | How it's deployed |
+|---|---|---|
+| [`cloud/core/`](cloud/core) | Shared | `tender-radar-core.mjs` is built from the Activepieces code step ([`cloud/build-core.sh`](cloud/build-core.sh)), so every platform scores tenders the same way. `api.mjs` validates and caps the query (max 3 days, 30 results). |
+| [`cloud/azure-functions/`](cloud/azure-functions) | Azure Functions, Flex Consumption plan, Node.js 22 | `bash cloud/azure-functions/deploy.sh` in Azure Cloud Shell: creates the resource group, storage and function app, zip-deploys, and tests the endpoint |
+| [`cloud/aws-lambda/`](cloud/aws-lambda) | AWS Lambda (arm64, Node.js 22) with a function URL, defined in AWS SAM | `bash cloud/aws-lambda/deploy.sh` in AWS CloudShell: `sam deploy`, then tests the endpoint |
+
+Both deploy scripts run in the cloud provider's own browser shell, so no access keys are created or stored anywhere, and both are safe to re-run.
+
 ## Files
 | File | What it is |
 |---|---|
@@ -71,6 +89,7 @@ Top matches included a Microsoft Dynamics licence renewal (National Youth Develo
 | `activepieces/build-digest.ts` | Code step that renders the HTML/text digest, with rules-based fallback |
 | `taxonomy.json` | The classification taxonomy (provinces, buyer types, industries, CIDB, flags) |
 | `code/normalize-and-classify.js` | Platform-neutral version of the classifier (e.g. for an n8n Code node) |
+| `cloud/` | Serverless API versions for Azure Functions and AWS Lambda (see above) |
 | `LOOM-SCRIPT.md` | Script for the demo video |
 | `docs/demo.mp4` | 2-minute captioned demo video |
 
