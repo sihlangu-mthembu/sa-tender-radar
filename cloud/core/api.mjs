@@ -7,6 +7,10 @@ const clamp = (v, lo, hi, dflt) => {
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : dflt;
 };
 
+// Small in-memory cache per warm instance: the eTenders API is slow, and agents often ask twice in a row.
+const CACHE = new Map();
+const TTL_MS = 20 * 60 * 1000;
+
 export async function shortlist(query = {}) {
   const started = Date.now();
   const inputs = {
@@ -18,9 +22,14 @@ export async function shortlist(query = {}) {
     page_size: 50,
     max_pages: 20,
   };
+  const key = JSON.stringify(inputs);
+  const hit = CACHE.get(key);
+  if (hit && Date.now() - hit.at < TTL_MS) return { status: 200, body: { ...hit.body, cached: true } };
   try {
     const result = await code(inputs);
-    return { status: 200, body: { ...result, source: 'National Treasury eTenders OCDS API', seconds: (Date.now() - started) / 1000 } };
+    const body = { ...result, source: 'National Treasury eTenders OCDS API', seconds: (Date.now() - started) / 1000 };
+    if (!result.fetch_errors || result.fetched > 0) CACHE.set(key, { at: Date.now(), body });
+    return { status: 200, body };
   } catch (e) {
     return { status: 502, body: { error: 'Could not build the shortlist', detail: String(e && e.message || e) } };
   }
