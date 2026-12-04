@@ -9,7 +9,19 @@ SUFFIX=$(echo -n "$SUB" | md5sum | cut -c1-8)
 RG=tender-radar-rg
 APP="tender-radar-$SUFFIX"
 STORE="tenderradar$SUFFIX"
-REGIONS="${REGIONS:-southafricanorth westeurope northeurope uksouth eastus swedencentral}"
+PREFERRED="southafricanorth westeurope northeurope uksouth swedencentral francecentral germanywestcentral eastus eastus2 centralus westus2 uaenorth centralindia"
+# Azure for Students limits which regions you can use (an "allowed locations" policy). Read that list if present.
+ALLOWED=$(az policy assignment list --query "[].parameters.listOfAllowedLocations.value[]" -o tsv 2>/dev/null | tr 'A-Z' 'a-z' | tr -d ' ' | sort -u | tr '\n' ' ')
+if [ -z "${REGIONS:-}" ]; then
+  if [ -n "$ALLOWED" ]; then
+    echo "Your subscription allows these regions: $ALLOWED"
+    REGIONS=""; for r in $PREFERRED; do case " $ALLOWED " in *" $r "*) REGIONS="$REGIONS $r";; esac; done
+    for r in $ALLOWED; do case " $REGIONS " in *" $r "*) ;; *) REGIONS="$REGIONS $r";; esac; done
+  else
+    REGIONS="$PREFERRED"
+  fi
+fi
+why() { grep -o '"message": *"[^"]*' /tmp/tr_err | head -1 | cut -c1-300 || true; tail -2 /tmp/tr_err | cut -c1-300; }
 
 echo "Subscription: $(az account show --query name -o tsv)"
 for ns in Microsoft.Web Microsoft.Storage; do az provider register --namespace "$ns" --wait >/dev/null; done
@@ -21,13 +33,13 @@ else
     echo "Trying region $REGION ..."
     az group create -n "$RG" -l "$REGION" -o none 2>/dev/null || true
     if ! az storage account create -n "$STORE" -g "$RG" -l "$REGION" --sku Standard_LRS --allow-blob-public-access false -o none 2>/tmp/tr_err; then
-      echo "  storage not allowed here: $(tail -1 /tmp/tr_err | cut -c1-160)"; continue
+      echo "  storage failed here:"; why; continue
     fi
     if az functionapp create -n "$APP" -g "$RG" --storage-account "$STORE" --flexconsumption-location "$REGION" \
          --runtime node --runtime-version 22 --disable-app-insights true -o none 2>/tmp/tr_err; then
       echo "  created $APP in $REGION"; break
     fi
-    echo "  function app not allowed here: $(tail -1 /tmp/tr_err | cut -c1-160)"
+    echo "  function app failed here:"; why
     az storage account delete -n "$STORE" -g "$RG" --yes -o none || true
   done
   az functionapp show -g "$RG" -n "$APP" >/dev/null 2>&1 || { echo "No region worked. Set REGIONS='...' to regions your subscription allows."; exit 1; }
