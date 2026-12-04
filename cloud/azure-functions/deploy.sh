@@ -51,10 +51,10 @@ npm install --omit=dev --no-audit --no-fund --silent
 rm -f /tmp/tender-radar-azure.zip && zip -qr /tmp/tender-radar-azure.zip host.json package.json src node_modules
 az functionapp deployment source config-zip -g "$RG" -n "$APP" --src /tmp/tender-radar-azure.zip -o none
 
-HOST=$(az functionapp show -g "$RG" -n "$APP" --query defaultHostName -o tsv)
+HOST=$(az functionapp show -g "$RG" -n "$APP" --query "properties.defaultHostName || defaultHostName || hostNames[0]" -o tsv)
 URL="https://$HOST/api/shortlist?industries=ICT%20%26%20Software&provinces=Gauteng&days=1&size=5"
 echo "Testing $URL (the first call can take a minute) ..."
 sleep 20
-curl -s --max-time 280 "$URL" | head -c 600; echo
+curl -s --max-time 280 "$URL" | head -c 600 || true; echo
 echo
 echo "DONE. Tender Radar API on Azure: https://$HOST/api/shortlist"
