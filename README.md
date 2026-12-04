@@ -79,6 +79,10 @@ GET <api>/shortlist?industries=Construction%20%26%20Civil%20Works&provinces=Gaut
 | [`cloud/azure-functions/`](cloud/azure-functions) | Azure Functions, Flex Consumption plan, Node.js 22 | `bash cloud/azure-functions/deploy.sh` in Azure Cloud Shell: creates the resource group, storage and function app, zip-deploys, and tests the endpoint |
 | [`cloud/aws-lambda/`](cloud/aws-lambda) | AWS Lambda (arm64, Node.js 22) with a function URL, defined in AWS SAM | `bash cloud/aws-lambda/deploy.sh` in AWS CloudShell: `sam deploy`, then tests the endpoint |
 
+**Live (4 Dec 2026):** both returned the same shortlist from 259 live tenders.
+- Azure Functions (Austria East): `https://tender-radar-5ff149cc.azurewebsites.net/api/shortlist`
+- AWS Lambda (Stockholm): `https://62eonyozormnyxtmngbj7zom5q0vhmdk.lambda-url.eu-north-1.on.aws/`
+
 Both deploy scripts run in the cloud provider's own browser shell, so no access keys are created or stored anywhere, and both are safe to re-run.
 
 ## Files
