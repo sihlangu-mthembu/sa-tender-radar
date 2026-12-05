@@ -78,15 +78,21 @@ def tender_chunks(t):
     return chunks[:MAX_CHUNKS], docs_read, pages_read
 
 
-def ingest(tenders, max_tenders=60, log=print):
-    """Index tenders not read before. Returns counts."""
+def ingest(tenders, max_tenders=60, log=print, deadline=None):
+    """Index tenders not read before, newest closing date first. Stops early at `deadline` (epoch seconds)."""
+    import time
     store.ensure_tables()
     vs = store.vector_store()
     tenders = [t for t in tenders if t.get("ocid") and t.get("documents")]
     done = store.already_read(t["ocid"] for t in tenders)
     todo = [t for t in tenders if t["ocid"] not in done][:max_tenders]
+    totals_left = len(todo)
     totals = {"tenders": 0, "with_text": 0, "chunks": 0, "pages": 0}
     for t in todo:
+        if deadline and time.time() > deadline:
+            log(f"time limit reached; {totals_left} tenders left for the next run")
+            break
+        totals_left -= 1
         chunks, nd, npg = tender_chunks(t)
         if chunks:
             ids = [f"{t['ocid']}:{i}" for i in range(len(chunks))]

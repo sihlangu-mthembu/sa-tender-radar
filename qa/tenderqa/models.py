@@ -27,18 +27,34 @@ def gemini_key() -> str:
 class GeminiEmbeddings(Embeddings):
     """gemini-embedding-001 cut to 768 dimensions (re-normalised, as Google advises for truncated vectors)."""
 
-    def __init__(self, model: str = EMBED_MODEL, dim: int = DIM, batch: int = 50):
+    # Free tier: 30,000 embedding tokens per minute. Batches stay small and a rolling one-minute budget
+    # (tokens estimated as characters / 3) keeps every request under the cap instead of retrying into it.
+    TOKENS_PER_MIN = int(os.environ.get("GEMINI_EMBED_TPM", "24000"))
+
+    def __init__(self, model: str = EMBED_MODEL, dim: int = DIM, batch: int = 8):
         from google import genai
         self.client, self.model, self.dim, self.batch = genai.Client(api_key=gemini_key()), model, dim, batch
+        self.sent = []  # (time, estimated tokens)
+
+    def _pace(self, tokens):
+        while True:
+            now = time.time()
+            self.sent = [(t, n) for t, n in self.sent if now - t < 60]
+            if not self.sent or sum(n for _, n in self.sent) + tokens <= self.TOKENS_PER_MIN:
+                self.sent.append((now, tokens))
+                return
+            time.sleep(61 - (now - self.sent[0][0]))
 
     def _embed(self, texts, task):
         from google.genai import types
         out = []
         for i in range(0, len(texts), self.batch):
+            part = texts[i:i + self.batch]
+            self._pace(sum(len(t) for t in part) // 3 + 1)
             for attempt in range(7):
                 try:
                     r = self.client.models.embed_content(
-                        model=self.model, contents=texts[i:i + self.batch],
+                        model=self.model, contents=part,
                         config=types.EmbedContentConfig(task_type=task, output_dimensionality=self.dim))
                     break
                 except Exception:  # 429s on the free tier: back off and retry

@@ -33,7 +33,9 @@ def ingest_handler(event, context=None):
     event = event or {}
     tenders = _tenders_from_dynamodb(min(int(event.get("days_back", 1)), 14))
     started = time.time()
-    totals = ingest(tenders, max_tenders=int(event.get("max_tenders", 60)))
+    # Lambda stops at 15 minutes; finish cleanly with a minute to spare. Remaining tenders go to the next run.
+    left_ms = context.get_remaining_time_in_millis() if context else 840_000
+    totals = ingest(tenders, max_tenders=int(event.get("max_tenders", 60)), deadline=started + left_ms / 1000 - 90)
     summary = {"candidates": len(tenders), **totals, "seconds": round(time.time() - started), "index": store.stats()}
     print(json.dumps(summary))
     return summary

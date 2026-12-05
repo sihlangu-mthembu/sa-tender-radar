@@ -66,8 +66,10 @@ Resources:
         Daily:
           Type: ScheduleV2
           Properties:
-            ScheduleExpression: cron(30 4 * * ? *)   # 06:30 SAST, after the 06:00 collector
-            Input: '{"days_back": 1, "max_tenders": 80}'
+            # Every 2 hours from 06:30 to 18:30 SAST. The free embedding quota allows about 25 tenders per run,
+            # so the day's ~100 new tenders are read across the runs.
+            ScheduleExpression: cron(30 4-16/2 * * ? *)
+            Input: '{"days_back": 2, "max_tenders": 80}'
 
   AskFunction:
     Type: AWS::Serverless::Function
