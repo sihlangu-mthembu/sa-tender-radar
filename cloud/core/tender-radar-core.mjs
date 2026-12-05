@@ -327,6 +327,7 @@ const code = async (inputs) => {
     fit_reasons: r.fit_reasons,
     tender_id: r.tender_id,
     reference: r.reference,
+    ocid: r.ocid,
     link: r.first_document_url || r.source_url,
     description: (r.description || "").slice(0, 300)
   }));

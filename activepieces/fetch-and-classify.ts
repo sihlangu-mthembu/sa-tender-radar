@@ -262,7 +262,7 @@ export const code = async (inputs: any) => {
     .map((r) => ({ title: r.title, buyer: r.buyer, buyer_type: r.buyer_type, province: r.province, industry: r.industry_primary,
       cidb_grade: r.cidb_grade, value_band: r.value_band, closing_date: r.closing_date, days_left: r.days_left,
       briefing_compulsory: r.briefing_compulsory, briefing_date: r.briefing_date, requirement_flags: r.requirement_flags,
-      fit_score: r.fit_score, fit_reasons: r.fit_reasons, tender_id: r.tender_id, reference: r.reference, link: r.first_document_url || r.source_url,
+      fit_score: r.fit_score, fit_reasons: r.fit_reasons, tender_id: r.tender_id, reference: r.reference, ocid: r.ocid, link: r.first_document_url || r.source_url,
       description: (r.description || '').slice(0, 300) }));
 
   // Keep the step output small: Activepieces drops step outputs that exceed its size limit,
