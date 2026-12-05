@@ -89,6 +89,28 @@ GET <api>/shortlist?industries=Construction%20%26%20Civil%20Works&provinces=Gaut
 
 Both deploy scripts run in the cloud provider's own browser shell, so no access keys are created or stored anywhere, and both are safe to re-run.
 
+## Tender Q&A: ask the tender documents (LangGraph + RAG)
+
+The dashboard's **Ask the tender documents** panel answers questions such as "Is there a compulsory briefing?"
+or "Which documents must be submitted?" from the PDFs attached to each tender, with a link to the page each fact came from.
+
+- **Reading:** every two hours a Lambda reads the newest open tenders the collector saved in DynamoDB, downloads their
+  PDFs (including PDFs inside zips), skips scanned images, and splits the first 15 pages into passages labelled with
+  tender, reference, document and page ([`qa/tenderqa/ingest.py`](qa/tenderqa/ingest.py)).
+- **Index:** passages are embedded with Gemini (`gemini-embedding-001`, 768 dimensions) and stored in **PostgreSQL + pgvector
+  on Amazon RDS** through LangChain's `PGVector`.
+- **Agent:** a **LangGraph** state graph: retrieve → (nothing relevant? say so) → answer only from numbered excerpts →
+  check every citation maps to a real page ([`qa/tenderqa/graph.py`](qa/tenderqa/graph.py)). Ask about one tender
+  (the **?** button on a shortlist row) or across all of them.
+- **Evaluation:** [`qa-eval.yml`](.github/workflows/qa-eval.yml) indexes a fixed week of tenders into a throwaway
+  pgvector container and scores the agent on a saved test set: retrieval hit rate, refusals on questions about tenders
+  that don't exist, and **RAGAS** faithfulness, context recall and factual correctness (Gemini as judge). Results:
+  [`results/qa_eval.json`](results/qa_eval.json).
+- **Limits, honestly:** Google's free tier embeds 1,000 passages a day, so passages are large (~2,800 characters, at most
+  12 per tender) and about 75 tenders are read a day. Scanned PDFs and Word files are not read yet.
+- **Deploy:** `bash cloud/tender-qa/deploy.sh` in AWS CloudShell (SAM stack `tender-qa`; asks for the Gemini key hidden and
+  stores it as an encrypted SSM parameter).
+
 ## Files
 | File | What it is |
 |---|---|
