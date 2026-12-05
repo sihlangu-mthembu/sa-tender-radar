@@ -23,7 +23,7 @@ def gemini_key() -> str:
     else:
         import boto3  # only on AWS
         raw = boto3.client("ssm").get_parameter(Name=os.environ["GEMINI_KEY_PARAM"], WithDecryption=True)["Parameter"]["Value"]
-    return re.sub(r"[^A-Za-z0-9_-]", "", raw.replace("\x1b[200~", "").replace("\x1b[201~", ""))
+    return re.sub(r"[^A-Za-z0-9._-]", "", raw.replace("\x1b[200~", "").replace("\x1b[201~", ""))
 
 
 class DailyQuotaUsed(RuntimeError):

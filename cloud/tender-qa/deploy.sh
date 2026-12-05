@@ -15,7 +15,7 @@ echo "Account $(aws sts get-caller-identity --query Account --output text), regi
 if [ "${RESET_KEY:-}" = "1" ] || ! aws ssm get-parameter --name "$PARAM" --region "$REGION" >/dev/null 2>&1; then
   while true; do
     read -rsp "Paste your Gemini API key (hidden), then Enter: " KEY; echo
-    KEY=$(printf '%s' "$KEY" | sed $'s/\x1b\\[20[01]~//g' | tr -cd 'A-Za-z0-9_-')
+    KEY=$(printf '%s' "$KEY" | sed $'s/\x1b\\[20[01]~//g' | tr -cd 'A-Za-z0-9._-')
     code=$(curl -s -o /dev/null -w '%{http_code}' -H "x-goog-api-key: $KEY" \
       "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1" || true)
     [ "$code" = "200" ] && break
