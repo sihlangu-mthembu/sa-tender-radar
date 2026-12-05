@@ -83,6 +83,8 @@ GET <api>/shortlist?industries=Construction%20%26%20Civil%20Works&provinces=Gaut
 - Azure Functions (Austria East): `https://tender-radar-5ff149cc.azurewebsites.net/api/shortlist`
 - AWS Lambda (Stockholm): `https://62eonyozormnyxtmngbj7zom5q0vhmdk.lambda-url.eu-north-1.on.aws/`
 
+**v2 on AWS (Dec 2026):** a daily collector (Lambda on an EventBridge schedule) saves every tender eTenders publishes to **DynamoDB**, a **history API** answers "what has this buyer or province tendered lately?", and a **React dashboard on AWS Amplify** shows the shortlist with GO / MAYBE / NO-GO and the history charts ([`dashboard/`](dashboard), deployed with [`dashboard/deploy-amplify.sh`](dashboard/deploy-amplify.sh)).
+
 **MCP server:** the Azure app also serves the Model Context Protocol at `/api/mcp` (Streamable HTTP, stateless, JSON responses; [`cloud/core/mcp.mjs`](cloud/core/mcp.mjs)) with one tool, `get_tender_shortlist`. Any MCP client can use it (Claude, VS Code, Copilot Studio). A **Microsoft Copilot Studio** agent, *Tender Radar Assistant*, was configured on it with the instructions in [`cloud/copilot-studio/`](cloud/copilot-studio): Copilot Studio created the MCP connector and connection successfully; saving and publishing the agent needs a Copilot Studio licence, which the university tenants used here don't grant.
 
 Both deploy scripts run in the cloud provider's own browser shell, so no access keys are created or stored anywhere, and both are safe to re-run.
