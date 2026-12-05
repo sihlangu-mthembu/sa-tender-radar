@@ -6,7 +6,7 @@ on:
     inputs:
       date_from: { default: "2026-11-30" }
       date_to: { default: "2026-12-04" }
-      tenders: { default: "80" }
+      tenders: { default: "45" }
       questions: { default: "40" }
       new_testset: { type: boolean, default: false }
 permissions:

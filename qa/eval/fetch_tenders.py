@@ -52,4 +52,4 @@ if __name__ == "__main__":
     # Spread across days and buyers rather than taking the first page only.
     tenders.sort(key=lambda t: zlib.crc32(str(t["ocid"]).encode()))
     print(f"{len(tenders)} tenders published {a}..{b}; indexing up to {n}")
-    print(json.dumps(ingest(tenders, max_tenders=n)))
+    print(json.dumps(ingest(tenders, max_tenders=n, open_only=False)))

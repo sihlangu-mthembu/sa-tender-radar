@@ -11,9 +11,13 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from . import store
+from .models import DailyQuotaUsed
 
-MAX_DOCS, MAX_PAGES, MAX_BYTES, MAX_CHUNKS = 2, 20, 15_000_000, 40
-SPLITTER = RecursiveCharacterTextSplitter(chunk_size=1400, chunk_overlap=200)
+# Sized for Google's free embedding tier (1,000 texts a day): ~2,800-character passages, at most 12 per tender,
+# so about 80-100 tenders can be read per day. The first pages hold what bidders ask about most
+# (dates, briefing, CIDB grade, returnables, evaluation points).
+MAX_DOCS, MAX_PAGES, MAX_BYTES, MAX_CHUNKS = 2, 15, 15_000_000, 12
+SPLITTER = RecursiveCharacterTextSplitter(chunk_size=2800, chunk_overlap=300)
 
 
 def _download(url):
@@ -78,12 +82,15 @@ def tender_chunks(t):
     return chunks[:MAX_CHUNKS], docs_read, pages_read
 
 
-def ingest(tenders, max_tenders=60, log=print, deadline=None):
-    """Index tenders not read before, newest closing date first. Stops early at `deadline` (epoch seconds)."""
+def ingest(tenders, max_tenders=60, log=print, deadline=None, open_only=True):
+    """Index tenders not read before: still-open tenders only, newest first. Stops early at `deadline` (epoch seconds)."""
     import time
+    from datetime import date
+    today = date.today().isoformat()
     store.ensure_tables()
     vs = store.vector_store()
-    tenders = [t for t in tenders if t.get("ocid") and t.get("documents")]
+    tenders = [t for t in tenders if t.get("ocid") and t.get("documents") and (not open_only or str(t.get("closing_date") or "9999") >= today)]
+    tenders.sort(key=lambda t: str(t.get("published") or ""), reverse=True)
     done = store.already_read(t["ocid"] for t in tenders)
     todo = [t for t in tenders if t["ocid"] not in done][:max_tenders]
     totals_left = len(todo)
@@ -98,7 +105,12 @@ def ingest(tenders, max_tenders=60, log=print, deadline=None):
             ids = [f"{t['ocid']}:{i}" for i in range(len(chunks))]
             for i, c in enumerate(chunks):
                 c.metadata["chunk_id"] = ids[i]
-            vs.add_documents(chunks, ids=ids)
+            try:
+                vs.add_documents(chunks, ids=ids)
+            except DailyQuotaUsed as e:  # not marked as read, so the next run picks it up
+                log(str(e))
+                totals["stopped"] = "daily_quota"
+                break
             totals["with_text"] += 1
         store.mark_read(t, nd, npg, len(chunks), "ok" if chunks else "no_text")
         totals["tenders"] += 1

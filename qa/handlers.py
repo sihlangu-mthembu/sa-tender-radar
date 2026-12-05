@@ -57,7 +57,11 @@ def ask_handler(event, context=None):
     if len(q) < 5:
         return _resp(400, {"error": "Ask a question of at least 5 characters."})
     from tenderqa.graph import ask
-    r = ask(q, body.get("ocid") or None)
+    from tenderqa.models import DailyQuotaUsed
+    try:
+        r = ask(q, body.get("ocid") or None)
+    except DailyQuotaUsed:
+        return _resp(503, {"error": "Today's free AI quota is used up. Questions work again from 10:00 SAST."})
     r.pop("contexts", None)
     r["note"] = "Answers come only from the tender documents; check the cited page before you bid."
     return _resp(200, r)

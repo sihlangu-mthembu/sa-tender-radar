@@ -24,6 +24,10 @@ def gemini_key() -> str:
     return boto3.client("ssm").get_parameter(Name=name, WithDecryption=True)["Parameter"]["Value"]
 
 
+class DailyQuotaUsed(RuntimeError):
+    """Google's free tier allows 1,000 embedded texts per day per project; it resets at midnight Pacific (10:00 SAST)."""
+
+
 class GeminiEmbeddings(Embeddings):
     """gemini-embedding-001 cut to 768 dimensions (re-normalised, as Google advises for truncated vectors)."""
 
@@ -57,7 +61,9 @@ class GeminiEmbeddings(Embeddings):
                         model=self.model, contents=part,
                         config=types.EmbedContentConfig(task_type=task, output_dimensionality=self.dim))
                     break
-                except Exception:  # 429s on the free tier: back off and retry
+                except Exception as e:  # per-minute 429s: back off and retry; per-day: stop
+                    if "PerDay" in str(e):
+                        raise DailyQuotaUsed("The free daily embedding quota is used up; it resets at 10:00 SAST.") from e
                     if attempt == 6:
                         raise
                     time.sleep(min(90, 5 * 2 ** attempt))
