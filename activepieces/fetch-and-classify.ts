@@ -220,6 +220,7 @@ export const code = async (inputs: any) => {
         status: t.status || '',
         document_count: docs.length,
         first_document_url: docs[0] ? docs[0].url || '' : '',
+        documents: docs.slice(0, 10).map((d: any) => ({ title: d.title || d.description || '', url: d.url || '' })),
         contact: (t.contactPerson && (t.contactPerson.email || t.contactPerson.name)) || '',
         source_url: r.ocid ? `https://ocds-api.etenders.gov.za/api/OCDSReleases/release/${r.ocid}` : '',
         description: description.slice(0, 1500),
@@ -277,6 +278,6 @@ export const code = async (inputs: any) => {
   return { run_date: today.toISOString().slice(0, 10), fetched: releases.length, open_count: open.length,
     shortlist_count: shortlist.length, skipped_pages: FETCH_ERRORS.length, fetch_errors: FETCH_ERRORS.slice(0, 5),
     client_profile: { industries: profile.industries.join(', '), provinces: profile.provinces.join(', '), cidb: profile.cidb },
-    stats, shortlist };
+    stats, shortlist, ...(inputs.include_all ? { all: rows } : {}) };
 
 };

@@ -15,8 +15,61 @@ Resources:
       Timeout: 300          # the eTenders API is slow and flaky; the core retries pages with back-off
       FunctionUrlConfig:
         AuthType: NONE      # public demo endpoint: it only returns public tender data
+        Cors: { AllowOrigins: ["*"], AllowMethods: [GET] }
+
+  TendersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: tender-radar-tenders
+      BillingMode: PAY_PER_REQUEST     # no fixed cost: pay per read/write (free tier covers this scale)
+      AttributeDefinitions:
+        - { AttributeName: day, AttributeType: S }
+        - { AttributeName: ocid, AttributeType: S }
+      KeySchema:
+        - { AttributeName: day, KeyType: HASH }    # publication day: one partition per day
+        - { AttributeName: ocid, KeyType: RANGE }
+
+  CollectorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: tender-radar-collector
+      CodeUri: src/
+      Handler: collector.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 900
+      Environment: { Variables: { TABLE_NAME: !Ref TendersTable } }
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref TendersTable }
+      Events:
+        Daily:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(0 4 * * ? *)      # 06:00 South African time
+            Input: '{"days_back": 1}'
+
+  HistoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: tender-radar-history
+      CodeUri: src/
+      Handler: history.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 60
+      Environment: { Variables: { TABLE_NAME: !Ref TendersTable } }
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref TendersTable }
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors: { AllowOrigins: ["*"], AllowMethods: [GET] }
 
 Outputs:
   ShortlistUrl:
     Description: Tender Radar shortlist API
     Value: !GetAtt TenderRadarFunctionUrl.FunctionUrl
+  HistoryUrl:
+    Description: Tender history API (DynamoDB)
+    Value: !GetAtt HistoryFunctionUrl.FunctionUrl
