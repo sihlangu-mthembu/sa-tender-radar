@@ -128,3 +128,21 @@ footer { margin-top: 26px; color: var(--muted); font-size: 0.8rem; line-height: 
   h1 { font-size: 1.8rem; } .stamp { display: none; } .find, .hist-head input { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+
+/* Tender Q&A */
+.ask h2 { margin-bottom: 4px; }
+.ask-row { display: flex; gap: 8px; align-items: center; margin: 12px 0 8px; flex-wrap: wrap; }
+.ask-row input { flex: 1 1 280px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.ask-row input:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+.suggest { flex-wrap: wrap; margin-bottom: 6px; }
+.suggest .chip { font-weight: 600; }
+.reading::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.2s steps(4) infinite; }
+@keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+.qa { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.qa h3 { font-size: 0.95rem; margin: 0 0 6px; color: var(--ink); }
+.answer p { margin: 0 0 6px; line-height: 1.55; white-space: pre-line; }
+.cite { display: inline-block; min-width: 1.35em; padding: 0 4px; margin: 0 1px; border-radius: 4px; background: var(--ink); color: #fff;
+  font-size: 0.72rem; font-weight: 700; text-align: center; text-decoration: none; vertical-align: 1px; }
+.cite:hover, .cite:focus-visible { background: var(--amber); color: #3b2a07; }
+.sources { margin: 4px 0 0; padding-left: 1.6em; font-size: 0.85rem; }
+@media (prefers-reduced-motion: reduce) { .reading::after { animation: none; content: '...'; } }

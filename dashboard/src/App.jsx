@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 const SHORTLIST = import.meta.env.VITE_SHORTLIST_URL;
 const HISTORY = import.meta.env.VITE_HISTORY_URL;
+const ASK = import.meta.env.VITE_ASK_URL;
 const INDUSTRIES = ['Construction & Civil Works', 'ICT & Software', 'Security Services', 'Cleaning & Facilities Management',
   'Medical & Pharmaceutical', 'Consulting & Advisory', 'Engineering & Electrical', 'Transport & Fleet', 'Catering & Events',
   'Training & Education', 'Printing, Stationery & Office', 'Legal Services', 'Financial Services', 'Energy & Water'];
@@ -113,6 +114,65 @@ function Toast({ text }) {
 }
 
 // ---------- app ----------
+// ---------- Tender Q&A: answers from the tender documents, with page citations ----------
+const SUGGEST = ['Is there a compulsory briefing session, and where?', 'What CIDB grade is required?',
+  'Which documents must be submitted with the bid?', 'How are bids scored?'];
+function Answer({ r }) {
+  const byN = Object.fromEntries((r.sources || []).map((s) => [s.n, s]));
+  const parts = r.answer.split(/(\[\d+\])/g);
+  return (
+    <div className="answer">
+      <p>{parts.map((p, i) => {
+        const m = p.match(/^\[(\d+)\]$/); const s = m && byN[Number(m[1])];
+        return s ? <a key={i} className="cite" href={`${s.url}#page=${s.page}`} target="_blank" rel="noreferrer"
+                     title={`${s.title} · ${s.doc}, page ${s.page}`}>{m[1]}</a> : <span key={i}>{p}</span>;
+      })}</p>
+      {r.sources?.length > 0 && (
+        <ol className="sources">{r.sources.map((s) => (
+          <li key={s.n} value={s.n}><a href={`${s.url}#page=${s.page}`} target="_blank" rel="noreferrer">{s.doc}, page {s.page}</a>
+            <span className="muted small"> · {s.title}</span></li>))}</ol>
+      )}
+    </div>
+  );
+}
+function AskPanel({ target, clearTarget, inputRef }) {
+  const [q, setQ] = useState('');
+  const [log, setLog] = useState([]);
+  const [busy, setBusy] = useState(false);
+  async function ask(question) {
+    const text = (question ?? q).trim();
+    if (text.length < 5 || busy) return;
+    setBusy(true); setQ('');
+    const entry = { q: text, about: target?.title };
+    try {
+      const r = await fetch(ASK, { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ question: text, ocid: target?.ocid }) });
+      entry.r = r.ok ? await r.json() : { answer: 'The question service did not answer. Try again in a moment.', sources: [] };
+    } catch { entry.r = { answer: 'Could not reach the question service.', sources: [] }; }
+    setLog((l) => [entry, ...l].slice(0, 6)); setBusy(false);
+  }
+  return (
+    <section className="panel wide ask" id="ask">
+      <h2>Ask the tender documents</h2>
+      <p className="muted small">Answers come only from the PDFs attached to each tender, with the page they came from. If the documents don&apos;t say, it tells you.</p>
+      <form className="ask-row" onSubmit={(e) => { e.preventDefault(); ask(); }}>
+        {target && <button type="button" className="chip on" onClick={clearTarget} title="Ask across all tenders instead">{target.title.slice(0, 48)}{target.title.length > 48 ? '…' : ''} ×</button>}
+        <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} maxLength={500}
+               placeholder={target ? 'Ask about this tender' : 'e.g. Which tenders need CIDB grade 7 for roads?'} aria-label="Question" />
+        <button className="primary" disabled={busy}>{busy ? 'Reading…' : 'Ask'}</button>
+      </form>
+      <div className="tools suggest">{SUGGEST.map((s) => <button key={s} type="button" className="chip" onClick={() => ask(s)} disabled={busy}>{s}</button>)}</div>
+      {busy && <p className="muted small reading">Searching the documents…</p>}
+      {log.map((e, i) => (
+        <article key={log.length - i} className="qa">
+          <h3>{e.q}{e.about && <span className="muted small"> · {e.about}</span>}</h3>
+          <Answer r={e.r} />
+        </article>
+      ))}
+    </section>
+  );
+}
+
 export default function App() {
   const url = fromUrl();
   const [profile, setProfile] = useState(() => ({
@@ -132,6 +192,9 @@ export default function App() {
   const [watch, setWatch] = useState(() => store.get('tr.watch', []));
   const [toast, setToast] = useState('');
   const findRef = useRef(null);
+  const askRef = useRef(null);
+  const [askAbout, setAskAbout] = useState(null);
+  const askThis = (t) => { setAskAbout(t); document.getElementById('ask')?.scrollIntoView({ behavior: 'smooth' }); setTimeout(() => askRef.current?.focus(), 400); };
 
   const say = (t) => { setToast(t); setTimeout(() => setToast(''), 2200); };
   useEffect(() => store.set('tr.watch', watch), [watch]);
@@ -258,6 +321,7 @@ export default function App() {
                               title={watching(t) ? 'Remove from watchlist' : 'Save to watchlist'}>{watching(t) ? '★' : '☆'}</button>
                       <button type="button" className="icon" title="Add deadline (and briefing) to your calendar"
                               onClick={() => { download('tender-deadline.ics', toIcs(t), 'text/calendar'); say('Calendar file downloaded'); }}>📅</button>
+                      {ASK && t.ocid && <button type="button" className="icon" title="Ask a question about this tender's documents" onClick={() => askThis(t)}>?</button>}
                     </div>
                   </li>
                 ))}
@@ -285,6 +349,8 @@ export default function App() {
             </ul>
           )}
         </aside>
+
+        {ASK && <AskPanel target={askAbout} clearTarget={() => setAskAbout(null)} inputRef={askRef} />}
 
         <section className="panel wide">
           <div className="hist-head">
@@ -332,7 +398,7 @@ export default function App() {
 
       <footer>
         <p>Scores are a first filter, not bid advice: always read the full tender document. Data from the National Treasury eTenders OCDS API, refreshed daily at 06:00.</p>
-        <p>Built by Sihlangu Mthembu with AI assistance (Claude) · AWS Lambda, DynamoDB and Amplify · <a href="https://github.com/sihlangu-mthembu/sa-tender-radar">source on GitHub</a></p>
+        <p>Built by Sihlangu Mthembu with AI assistance (Claude) · AWS Lambda, DynamoDB, RDS (pgvector) and Amplify · Q&A with LangGraph and Gemini · <a href="https://github.com/sihlangu-mthembu/sa-tender-radar">source on GitHub</a></p>
       </footer>
       <Toast text={toast} />
     </div>

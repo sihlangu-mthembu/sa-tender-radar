@@ -8,7 +8,11 @@ REGION="${AWS_REGION:-eu-north-1}"
 out() { aws cloudformation describe-stacks --stack-name tender-radar --region "$REGION" \
   --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
 export VITE_SHORTLIST_URL=$(out ShortlistUrl) VITE_HISTORY_URL=$(out HistoryUrl)
-echo "APIs: $VITE_SHORTLIST_URL  $VITE_HISTORY_URL"
+# Tender Q&A is a separate stack; the Ask panel appears only once it is deployed.
+export VITE_ASK_URL=$(aws cloudformation describe-stacks --stack-name tender-qa --region "$REGION" \
+  --query "Stacks[0].Outputs[?OutputKey=='AskUrl'].OutputValue" --output text 2>/dev/null || true)
+[ "$VITE_ASK_URL" = "None" ] && VITE_ASK_URL=""
+echo "APIs: $VITE_SHORTLIST_URL  $VITE_HISTORY_URL  ${VITE_ASK_URL:-(no Q&A yet)}"
 npm install --silent --no-audit --no-fund
 npx vite build
 (cd dist && rm -f ../site.zip && zip -qr ../site.zip .)
