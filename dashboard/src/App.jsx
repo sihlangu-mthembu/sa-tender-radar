@@ -122,7 +122,7 @@ export default function App() {
   }));
   const [short, setShort] = useState(null);
   const [hist, setHist] = useState(null);
-  const [filter, setFilter] = useState({ days: 30, province: '', industry: '', buyer: '', q: '' });
+  const [filter, setFilter] = useState({ days: 7, province: '', industry: '', buyer: '', q: '' });
   const [busy, setBusy] = useState({ s: false, h: false });
   const [secs, setSecs] = useState(0);
   const [err, setErr] = useState('');
