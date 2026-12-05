@@ -35,5 +35,5 @@ export const handler = async (event = {}) => {
   const body = { days, matched: hits.length, stored_in_window: all.length, filters: q, by_day: byDay,
     by_industry: count('industry_primary'), by_province: count('province'), by_buyer: count('buyer'),
     tenders: hits.slice(0, limit).map(({ description, documents, ...t }) => ({ ...t, documents: (documents || []).length })) };
-  return { statusCode: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify(body) };
+  return { statusCode: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) };
 };
