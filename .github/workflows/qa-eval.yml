@@ -1,0 +1,51 @@
+name: qa-eval
+# Tender Q&A evaluation: index a fixed week of eTenders documents into pgvector, then score the
+# LangGraph RAG agent on a saved test set (retrieval hit rate, refusals, RAGAS with Gemini as judge).
+on:
+  workflow_dispatch:
+    inputs:
+      date_from: { default: "2026-11-30" }
+      date_to: { default: "2026-12-04" }
+      tenders: { default: "80" }
+      questions: { default: "40" }
+      new_testset: { type: boolean, default: false }
+permissions:
+  contents: write
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    services:
+      pg:
+        image: pgvector/pgvector:pg17
+        env: { POSTGRES_PASSWORD: local, POSTGRES_DB: tenderqa }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:local@localhost:5432/tenderqa
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - name: Check the Gemini key is saved
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then echo "::error::Add GEMINI_API_KEY under Settings > Secrets and variables > Actions"; exit 1; fi
+      - run: pip install -q -r qa/requirements-eval.txt
+      - name: Index tender documents
+        run: python qa/eval/fetch_tenders.py "${{ inputs.date_from }}" "${{ inputs.date_to }}" "${{ inputs.tenders }}"
+      - name: Make the test set (first run, or when asked)
+        if: inputs.new_testset || hashFiles('qa/eval/testset.jsonl') == ''
+        run: python qa/eval/make_testset.py "${{ inputs.questions }}"
+      - name: Score
+        run: python qa/eval/run_eval.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: qa-eval, path: "results/qa_eval.json\nqa/eval/testset.jsonl" }
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/qa_eval.json qa/eval/testset.jsonl
+          git commit -m "Tender Q&A eval results" || exit 0
+          git pull --rebase -q && git push -q

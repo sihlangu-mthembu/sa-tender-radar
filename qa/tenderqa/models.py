@@ -1,0 +1,67 @@
+"""Gemini models behind LangChain interfaces: embeddings (gemini-embedding-001) and the chat model.
+
+The key comes from GEMINI_API_KEY, or on AWS Lambda from the SSM SecureString named in GEMINI_KEY_PARAM.
+"""
+import math
+import os
+import time
+from functools import lru_cache
+
+from langchain_core.embeddings import Embeddings
+from langchain_core.rate_limiters import InMemoryRateLimiter
+
+EMBED_MODEL = os.environ.get("GEMINI_EMBED_MODEL", "gemini-embedding-001")
+CHAT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
+DIM = 768
+
+
+@lru_cache
+def gemini_key() -> str:
+    if os.environ.get("GEMINI_API_KEY"):
+        return os.environ["GEMINI_API_KEY"]
+    import boto3  # only on AWS
+    name = os.environ["GEMINI_KEY_PARAM"]
+    return boto3.client("ssm").get_parameter(Name=name, WithDecryption=True)["Parameter"]["Value"]
+
+
+class GeminiEmbeddings(Embeddings):
+    """gemini-embedding-001 cut to 768 dimensions (re-normalised, as Google advises for truncated vectors)."""
+
+    def __init__(self, model: str = EMBED_MODEL, dim: int = DIM, batch: int = 50):
+        from google import genai
+        self.client, self.model, self.dim, self.batch = genai.Client(api_key=gemini_key()), model, dim, batch
+
+    def _embed(self, texts, task):
+        from google.genai import types
+        out = []
+        for i in range(0, len(texts), self.batch):
+            for attempt in range(7):
+                try:
+                    r = self.client.models.embed_content(
+                        model=self.model, contents=texts[i:i + self.batch],
+                        config=types.EmbedContentConfig(task_type=task, output_dimensionality=self.dim))
+                    break
+                except Exception:  # 429s on the free tier: back off and retry
+                    if attempt == 6:
+                        raise
+                    time.sleep(min(90, 5 * 2 ** attempt))
+            for e in r.embeddings:
+                n = math.sqrt(sum(v * v for v in e.values)) or 1.0
+                out.append([v / n for v in e.values])
+        return out
+
+    def embed_documents(self, texts):
+        return self._embed(list(texts), "RETRIEVAL_DOCUMENT")
+
+    def embed_query(self, text):
+        return self._embed([text], "RETRIEVAL_QUERY")[0]
+
+
+# One limiter for every chat call in the process keeps us under the free-tier requests-per-minute cap.
+_LIMIT = InMemoryRateLimiter(requests_per_second=float(os.environ.get("GEMINI_RPS", "0.2")), max_bucket_size=2)
+
+
+def chat(model: str = CHAT_MODEL, temperature: float = 0.0):
+    from langchain_google_genai import ChatGoogleGenerativeAI
+    return ChatGoogleGenerativeAI(model=model, temperature=temperature, google_api_key=gemini_key(),
+                                  rate_limiter=_LIMIT, max_retries=6)

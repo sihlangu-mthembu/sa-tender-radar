@@ -1,0 +1,88 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Tender Q&A - LangGraph RAG over eTenders documents. PostgreSQL + pgvector on Amazon RDS,
+  a daily ingest Lambda (reads the tenders the collector saved in DynamoDB) and an ask API (function URL).
+
+Parameters:
+  VpcId: { Type: AWS::EC2::VPC::Id, Description: Default VPC (the deploy script finds it) }
+  GeminiKeyParam: { Type: String, Default: /tender-radar/gemini-api-key }
+
+Globals:
+  Function:
+    Runtime: python3.12
+    CodeUri: build/
+    MemorySize: 1024
+    Environment:
+      Variables:
+        DB_HOST: !GetAtt Database.Endpoint.Address
+        DB_SECRET_ARN: !GetAtt Database.MasterUserSecret.SecretArn
+        DB_NAME: tenderqa
+        GEMINI_KEY_PARAM: !Ref GeminiKeyParam
+        TENDERS_TABLE: tender-radar-tenders
+
+Resources:
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Tender Q&A Postgres. Lambda (outside the VPC) connects over TLS with the RDS-managed password.
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 5432, ToPort: 5432, CidrIp: 0.0.0.0/0 }
+
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      DBInstanceIdentifier: tender-qa
+      Engine: postgres
+      EngineVersion: '17'
+      DBInstanceClass: db.t4g.micro
+      AllocatedStorage: '20'
+      StorageType: gp2
+      StorageEncrypted: true
+      DBName: tenderqa
+      MasterUsername: tenderqa
+      ManageMasterUserPassword: true
+      PubliclyAccessible: true
+      VPCSecurityGroups: [!GetAtt DbSecurityGroup.GroupId]
+      BackupRetentionPeriod: 1
+      MultiAZ: false
+      DeletionProtection: false
+
+  IngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: tender-qa-ingest
+      Handler: handlers.ingest_handler
+      Timeout: 900
+      Policies:
+        - DynamoDBReadPolicy: { TableName: tender-radar-tenders }
+        - Statement:
+            - { Effect: Allow, Action: secretsmanager:GetSecretValue, Resource: !GetAtt Database.MasterUserSecret.SecretArn }
+            - { Effect: Allow, Action: ssm:GetParameter, Resource: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${GeminiKeyParam}' }
+      Events:
+        Daily:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(30 4 * * ? *)   # 06:30 SAST, after the 06:00 collector
+            Input: '{"days_back": 1, "max_tenders": 80}'
+
+  AskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: tender-qa-ask
+      Handler: handlers.ask_handler
+      Timeout: 60
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors: { AllowOrigins: ['*'], AllowMethods: [GET, POST], AllowHeaders: [content-type] }
+      Policies:
+        - Statement:
+            - { Effect: Allow, Action: secretsmanager:GetSecretValue, Resource: !GetAtt Database.MasterUserSecret.SecretArn }
+            - { Effect: Allow, Action: ssm:GetParameter, Resource: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${GeminiKeyParam}' }
+
+Outputs:
+  AskUrl: { Value: !GetAtt AskFunctionUrl.FunctionUrl }
+  DbEndpoint: { Value: !GetAtt Database.Endpoint.Address }
