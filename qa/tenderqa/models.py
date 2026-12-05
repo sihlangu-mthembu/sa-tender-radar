@@ -17,11 +17,13 @@ DIM = 768
 
 @lru_cache
 def gemini_key() -> str:
+    import re
     if os.environ.get("GEMINI_API_KEY"):
-        return os.environ["GEMINI_API_KEY"]
-    import boto3  # only on AWS
-    name = os.environ["GEMINI_KEY_PARAM"]
-    return boto3.client("ssm").get_parameter(Name=name, WithDecryption=True)["Parameter"]["Value"]
+        raw = os.environ["GEMINI_API_KEY"]
+    else:
+        import boto3  # only on AWS
+        raw = boto3.client("ssm").get_parameter(Name=os.environ["GEMINI_KEY_PARAM"], WithDecryption=True)["Parameter"]["Value"]
+    return re.sub(r"[^A-Za-z0-9_-]", "", raw.replace("\x1b[200~", "").replace("\x1b[201~", ""))
 
 
 class DailyQuotaUsed(RuntimeError):

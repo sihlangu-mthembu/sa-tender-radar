@@ -10,10 +10,19 @@ STACK=tender-qa
 PARAM=/tender-radar/gemini-api-key
 echo "Account $(aws sts get-caller-identity --query Account --output text), region $REGION"
 
-if ! aws ssm get-parameter --name "$PARAM" --region "$REGION" >/dev/null 2>&1; then
-  read -rsp "Paste your Gemini API key (hidden), then Enter: " KEY; echo
-  aws ssm put-parameter --name "$PARAM" --type SecureString --value "$KEY" --region "$REGION" >/dev/null
-  unset KEY; echo "Saved the key as encrypted parameter $PARAM"
+# The key is typed hidden, cleaned of paste artefacts (CloudShell can wrap pastes in invisible escape codes),
+# checked with Google, then stored encrypted. Re-enter it with:  RESET_KEY=1 bash .../deploy.sh
+if [ "${RESET_KEY:-}" = "1" ] || ! aws ssm get-parameter --name "$PARAM" --region "$REGION" >/dev/null 2>&1; then
+  while true; do
+    read -rsp "Paste your Gemini API key (hidden), then Enter: " KEY; echo
+    KEY=$(printf '%s' "$KEY" | sed $'s/\x1b\\[20[01]~//g' | tr -cd 'A-Za-z0-9_-')
+    code=$(curl -s -o /dev/null -w '%{http_code}' -H "x-goog-api-key: $KEY" \
+      "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1" || true)
+    [ "$code" = "200" ] && break
+    echo "Google did not accept that key (HTTP $code, ${#KEY} characters). Copy it again from https://aistudio.google.com/apikey"
+  done
+  aws ssm put-parameter --name "$PARAM" --type SecureString --value "$KEY" --overwrite --region "$REGION" >/dev/null
+  unset KEY; echo "Key accepted by Google and saved encrypted as $PARAM"
 fi
 
 VPC=$(aws ec2 describe-vpcs --region "$REGION" --filters Name=isDefault,Values=true --query 'Vpcs[0].VpcId' --output text)

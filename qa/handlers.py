@@ -62,6 +62,9 @@ def ask_handler(event, context=None):
         r = ask(q, body.get("ocid") or None)
     except DailyQuotaUsed:
         return _resp(503, {"error": "Today's free AI quota is used up. Questions work again from 10:00 SAST."})
+    except Exception as e:  # keep the reason visible to the dashboard instead of a bare 502
+        print("ask failed:", repr(e)[:500])
+        return _resp(502, {"error": "The question service hit an error. Try again in a minute.", "detail": type(e).__name__})
     r.pop("contexts", None)
     r["note"] = "Answers come only from the tender documents; check the cited page before you bid."
     return _resp(200, r)
