@@ -52,7 +52,7 @@ aws logs tail /aws/lambda/tender-qa-ingest --region "$REGION" --since 8h --forma
   | grep -E "reading|docs=|could not|skipped|timed out|Error|quota|REPORT" | cut -c1-200 | tail -25 || true
 echo
 if [ "${SKIP_INGEST:-}" != "1" ]; then
-  echo "Reading the last 3 days of tender documents into the index (up to 15 minutes) ..."
+  echo "Reading the last 7 days of tender documents into the index (up to 15 minutes) ..."
   aws lambda invoke --function-name tender-qa-ingest --region "$REGION" --cli-binary-format raw-in-base64-out \
     --cli-read-timeout 900 --payload '{"days_back": 7, "max_tenders": 25}' /tmp/qa_ingest.json >/dev/null \
     && cat /tmp/qa_ingest.json; echo
