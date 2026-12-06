@@ -47,6 +47,10 @@ ASK=$(aws cloudformation describe-stacks --stack-name "$STACK" --region "$REGION
 aws lambda add-permission --function-name tender-qa-ask --region "$REGION" --statement-id PublicInvokeViaUrl \
   --action lambda:InvokeFunction --principal '*' --invoked-via-function-url >/dev/null 2>&1 || true
 
+echo "What the scheduled reader did in the last 8 hours:"
+aws logs tail /aws/lambda/tender-qa-ingest --region "$REGION" --since 8h --format short 2>/dev/null \
+  | grep -E "reading|docs=|could not|skipped|timed out|Error|quota|REPORT" | cut -c1-200 | tail -25 || true
+echo
 if [ "${SKIP_INGEST:-}" != "1" ]; then
   echo "Reading the last 3 days of tender documents into the index (up to 15 minutes) ..."
   aws lambda invoke --function-name tender-qa-ingest --region "$REGION" --cli-binary-format raw-in-base64-out \

@@ -22,7 +22,7 @@ SPLITTER = RecursiveCharacterTextSplitter(chunk_size=2800, chunk_overlap=300)
 
 def _download(url):
     req = urllib.request.Request(url, headers={"User-Agent": "tender-radar-qa/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=25) as r:
         return r.read(MAX_BYTES + 1)
 
 
@@ -55,9 +55,13 @@ def tender_chunks(t):
     """Download a tender's documents and return (chunks, documents_read, pages_read)."""
     header = f"Tender: {t.get('title','')} | Ref: {t.get('reference') or t.get('tender_id','')} | Buyer: {t.get('buyer','')}"
     chunks, docs_read, pages_read = [], 0, 0
-    for d in (t.get("documents") or []):
-        if docs_read >= MAX_DOCS or not d.get("url"):
-            continue
+    # Try at most 4 files per tender and spend at most ~2 minutes on one tender, so a slow or broken
+    # document server cannot use up a whole run.
+    import time
+    t0 = time.time()
+    for d in [x for x in (t.get("documents") or []) if x.get("url")][:4]:
+        if docs_read >= MAX_DOCS or time.time() - t0 > 120:
+            break
         try:
             blob = _download(d["url"])
         except Exception:
@@ -100,7 +104,13 @@ def ingest(tenders, max_tenders=60, log=print, deadline=None, open_only=True):
             log(f"time limit reached; {totals_left} tenders left for the next run")
             break
         totals_left -= 1
-        chunks, nd, npg = tender_chunks(t)
+        log(f"{t['ocid']}: reading {len(t.get('documents') or [])} files")
+        try:
+            chunks, nd, npg = tender_chunks(t)
+        except Exception as e:  # a broken file must not stop the run; record it so it is not retried forever
+            log(f"{t['ocid']}: could not read ({type(e).__name__})")
+            store.mark_read(t, 0, 0, 0, "error")
+            continue
         if chunks:
             ids = [f"{t['ocid']}:{i}" for i in range(len(chunks))]
             for i, c in enumerate(chunks):
