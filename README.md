@@ -106,6 +106,17 @@ or "Which documents must be submitted?" from the PDFs attached to each tender, w
   pgvector container and scores the agent on a saved test set: retrieval hit rate, refusals on questions about tenders
   that don't exist, and **RAGAS** faithfulness, context recall and factual correctness (Gemini as judge). Results:
   [`results/qa_eval.json`](results/qa_eval.json).
+
+  | 45 tenders (30 Nov–4 Dec 2026), 465 pages, 352 passages | Result |
+  |---|---|
+  | Right tender among the top 6 passages (34 questions) | **100%** |
+  | Exact source passage among the top 6 | **91%** |
+  | Answered with a page citation | 88% (1 wrongly refused) |
+  | Questions about made-up tenders refused | **8 / 8** |
+  | RAGAS faithfulness / context recall / factual correctness | 1.00 / 0.94 / 0.68 |
+
+  Caveats: questions were written by Gemini from one passage each and judged by the same model family; 34 answerable
+  questions is a small set. 11 of the 45 tenders had no readable text (scanned PDFs or Word files).
 - **Limits, honestly:** Google's free tier embeds 1,000 passages a day, so passages are large (~2,800 characters, at most
   12 per tender) and about 75 tenders are read a day. Scanned PDFs and Word files are not read yet.
 - **Deploy:** `bash cloud/tender-qa/deploy.sh` in AWS CloudShell (SAM stack `tender-qa`; asks for the Gemini key hidden and

@@ -111,6 +111,9 @@ def ingest(tenders, max_tenders=60, log=print, deadline=None, open_only=True):
                 log(str(e))
                 totals["stopped"] = "daily_quota"
                 break
+            except Exception as e:  # e.g. throttled past all retries: skip for now, retry next run
+                log(f"{t['ocid']}: skipped this run ({type(e).__name__})")
+                continue
             totals["with_text"] += 1
         store.mark_read(t, nd, npg, len(chunks), "ok" if chunks else "no_text")
         totals["tenders"] += 1
