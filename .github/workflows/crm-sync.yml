@@ -1,0 +1,28 @@
+name: crm-sync
+# Daily: today's Tender Radar shortlist -> HubSpot bid pipeline (deals, buyer companies, briefing and deadline tasks).
+on:
+  schedule:
+    - cron: "30 5 * * 1-5"   # 07:30 SAST on weekdays, after the 06:00 collector
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Tests
+        run: pip install -q pytest && pytest -q crm/tests
+      - name: Sync to HubSpot
+        env:
+          HUBSPOT_TOKEN: ${{ secrets.HUBSPOT_TOKEN }}
+        run: python crm/hubspot_sync.py
+      - name: Save the pipeline summary
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/crm_sync.json 2>/dev/null || exit 0
+          git commit -m "HubSpot sync summary" || exit 0
+          git pull --rebase -q && git push -q
