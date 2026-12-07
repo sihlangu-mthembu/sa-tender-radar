@@ -89,6 +89,23 @@ GET <api>/shortlist?industries=Construction%20%26%20Civil%20Works&provinces=Gaut
 
 Both deploy scripts run in the cloud provider's own browser shell, so no access keys are created or stored anywhere, and both are safe to re-run.
 
+## HubSpot CRM: the shortlist becomes a bid pipeline
+
+Every weekday at 07:30 [`crm-sync.yml`](.github/workflows/crm-sync.yml) runs [`crm/hubspot_sync.py`](crm/hubspot_sync.py)
+for a client profile ([`crm/profile.json`](crm/profile.json), demo: a CIDB 6 civil contractor in Gauteng):
+
+- **Setup (idempotent):** a *Tender Radar* property group with 11 deal fields (OCDS id, closing date, CIDB grade,
+  fit score, verdict, why it fits, documents, briefing) and a **Tender bids** pipeline:
+  Qualify → Briefing → Preparing bid → Submitted → Won / Lost.
+- **Deals:** one per GO / MAYBE tender, keyed on the tender's unique OCDS id, linked to the buyer as a company.
+  Re-runs refresh the facts but never duplicate a deal or move it out of the stage the team chose.
+- **Tasks:** "Submit bid" due 3 days before closing; "Attend compulsory briefing" with the date and venue asked from
+  the Tender Q&A agent (cited page) when the listing doesn't give them.
+- **Report:** deals per stage in [`results/crm_sync.json`](results/crm_sync.json) and the run summary.
+
+First run (7 Dec 2026): 208 tenders scanned → 16 GO/MAYBE → 16 deals and 16 tasks; second run: 0 new, 16 refreshed.
+Auth is a HubSpot service key stored as a GitHub secret. Standard library only; 5 unit tests.
+
 ## Tender Q&A: ask the tender documents (LangGraph + RAG)
 
 The dashboard's **Ask the tender documents** panel answers questions such as "Is there a compulsory briefing?"
