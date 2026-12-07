@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-07T12:20:18+00:00",
+ "run_at": "2026-12-07T12:21:06+00:00",
  "profile": {
   "client": "Demo client: a CIDB grade 6 civil contractor in Gauteng",
   "industries": "Construction & Civil Works",
@@ -11,12 +11,12 @@
  "scanned": 208,
  "shortlisted": 17,
  "go_or_maybe": 16,
- "deals_created": 16,
- "deals_updated": 0,
- "tasks_created": 16,
+ "deals_created": 0,
+ "deals_updated": 16,
+ "tasks_created": 0,
  "pipeline": "Tender bids",
  "deals_by_stage": {
-  "Qualify": 14,
+  "Qualify": 16,
   "Briefing": 0,
   "Preparing bid": 0,
   "Submitted": 0,
