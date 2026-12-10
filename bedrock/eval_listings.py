@@ -170,6 +170,7 @@ summary = {
     "gold_distance_max": max(g) if g else None,
     "unanswerable_top_distance_min": min(u) if (u := [r["top_distance"] for r in una if r["top_distance"] is not None]) else None,
     "unanswerable_top_distance_median": statistics.median(u) if u else None,
+    "max_tool_calls_in_one_answer": max((len(r["tool_calls"]) for r in rows), default=0),
     "empty_or_error_answers": sum(r["answer"].startswith("ERROR") for r in rows),
     "median_seconds_per_answer": statistics.median(secs) if secs else None,
     "tokens": {k: sum(int(r["usage"].get(k, 0) or 0) for r in rows) for k in ("inputTokens", "outputTokens")},

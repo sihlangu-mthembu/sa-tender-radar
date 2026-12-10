@@ -21,6 +21,8 @@ from . import vectors
 MODEL_ID = os.environ.get("MODEL_ID", "eu.amazon.nova-lite-v1:0")
 TENDERS_TABLE = os.environ.get("TENDERS_TABLE", "tender-radar-tenders")
 TENDERS_REGION = os.environ.get("TENDERS_REGION", "eu-north-1")
+MAX_TOOL_CALLS = int(os.environ.get("QA_MAX_TOOL_CALLS", "6"))  # one test question looped 83 searches (3.5M tokens)
+LIMIT_MSG = "Tool limit reached. Answer now from what you already have, or reply with the not-found sentence."
 NOT_FOUND = "I couldn't find that in the tender documents I've read."
 REFUSAL = re.compile(r"\b(couldn'?t|could not|can'?t|cannot|unable to) (find|locate)\b|\bno (such )?tender\b", re.I)
 CITE = re.compile(r"\[([^\[\]\s]+:\d+)\]")
@@ -67,6 +69,8 @@ def ask(question: str, ocid: str = "") -> dict:
         """
         hits = [h for h in vectors.search(query, tender_ocid or ocid) if h["distance"] <= vectors.MAX_DISTANCE]
         calls.append({"tool": "search_tender_documents", "query": query, "hits": len(hits)})
+        if len(calls) > MAX_TOOL_CALLS:
+            return LIMIT_MSG
         for h in hits:
             seen[h["chunk_id"]] = h
         if not hits:
@@ -81,6 +85,8 @@ def ask(question: str, ocid: str = "") -> dict:
             tender_ocid: OCDS id of the tender
         """
         calls.append({"tool": "get_tender", "ocid": tender_ocid})
+        if len(calls) > MAX_TOOL_CALLS:
+            return LIMIT_MSG
         items = _scan("ocid", tender_ocid, limit=1)
         if not items:
             return "No listing saved for that tender."
@@ -97,6 +103,8 @@ def ask(question: str, ocid: str = "") -> dict:
             reference: the reference number as the user wrote it
         """
         calls.append({"tool": "find_by_reference", "reference": reference})
+        if len(calls) > MAX_TOOL_CALLS:
+            return LIMIT_MSG
         want = re.sub(r"\s+", "", reference).lower()
         items = [i for i in _scan("reference", reference.strip(), limit=10)
                  if re.sub(r"\s+", "", str(i.get("reference", ""))).lower() == want]
@@ -119,6 +127,8 @@ def ask(question: str, ocid: str = "") -> dict:
             buyer: the buyer's name, or part of it
         """
         calls.append({"tool": "buyer_history", "buyer": buyer})
+        if len(calls) > MAX_TOOL_CALLS:
+            return LIMIT_MSG
         items = _scan("buyer", buyer, limit=15)
         if not items:
             return "No saved tenders from that buyer."
