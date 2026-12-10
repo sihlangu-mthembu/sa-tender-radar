@@ -104,7 +104,8 @@ def ask(question: str, ocid: str = "") -> dict:
     prompt = question if not ocid else f"{question}\n(The question is about tender {ocid}.)"
     t0 = time.time()
     result = agent(prompt)
-    answer = str(result).strip()
+    # Nova writes its reasoning in <thinking> tags; the user gets the answer only.
+    answer = re.sub(r"<thinking>.*?</thinking>", "", str(result), flags=re.S).strip()
     cited = CITE.findall(answer)
     valid = [c for c in cited if c in seen]
     refused = NOT_FOUND.lower()[:30] in answer.lower()

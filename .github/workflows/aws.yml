@@ -24,6 +24,8 @@ jobs:
       sagemaker_role: ${{ steps.out.outputs.sagemaker_role }}
     steps:
       - uses: actions/checkout@v4
+      # This job's artifact must hold only what this job writes, or the save job copies stale files over fresh ones.
+      - run: find results -type f ! -name qa_eval.json -delete 2>/dev/null || true
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Build the Q&A agent package (Strands + boto3 for Lambda, python3.12 x86_64)
@@ -68,6 +70,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      # This job's artifact must hold only what this job writes, or the save job copies stale files over fresh ones.
+      - run: find results -type f ! -name qa_eval.json -delete 2>/dev/null || true
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -q -r bedrock/requirements.txt langchain-core==1.9.1 langchain-text-splitters==1.2.0 pypdf==7.2.0
@@ -80,6 +84,7 @@ jobs:
         with: { role-to-assume: "${{ env.ROLE_ARN }}", aws-region: "${{ env.AWS_REGION }}" }
       - name: Read the test-set documents inside AWS (GitHub's runners cannot reach eTenders)
         if: steps.passages.outputs.cache-hit != 'true'
+        env: { AWS_MAX_ATTEMPTS: "1" }  # never invoke the reader twice
         run: |
           mkdir -p results/aws build
           aws lambda invoke --function-name tender-radar-prep --cli-read-timeout 960 --cli-binary-format raw-in-base64-out \
@@ -87,6 +92,9 @@ jobs:
             results/aws/prep_summary.json | tee results/aws/bedrock_prepare.log
           cat results/aws/prep_summary.json | tee -a results/aws/bedrock_prepare.log
           aws s3 cp "s3://${{ needs.terraform.outputs.ml_bucket }}/prep/passages.json" build/passages.json
+      - name: Document reader log
+        if: always() && steps.passages.outputs.cache-hit != 'true'
+        run: aws logs tail /aws/lambda/tender-radar-prep --since 40m --format short 2>&1 | tail -150 | tee results/aws/prep_lambda.log
       # Fresh credentials for the scoring run: one OIDC session lasts an hour.
       - uses: aws-actions/configure-aws-credentials@v4
         with: { role-to-assume: "${{ env.ROLE_ARN }}", aws-region: "${{ env.AWS_REGION }}" }
@@ -111,6 +119,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      # This job's artifact must hold only what this job writes, or the save job copies stale files over fresh ones.
+      - run: find results -type f ! -name qa_eval.json -delete 2>/dev/null || true
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -q -r ml/requirements.txt
