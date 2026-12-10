@@ -137,8 +137,10 @@ for q in questions:
     row = {**q, "answer": r["answer"], "refused": r["refused"], "cited": len(r["sources"]), "grounded": r["grounded"],
            "invalid_citations": r["invalid_citations"], "tool_calls": [c["tool"] for c in r["tool_calls"]],
            "seconds": r["seconds"], "usage": r["usage"]}
+    row["top_distance"] = hits[0]["distance"] if hits else None
     if q["type"] == "answerable":
         row["tender_hit"] = q["ocid"] in [h["ocid"] for h in hits]
+        row["gold_distance"] = next((h["distance"] for h in hits if h["ocid"] == q["ocid"]), None)
         row["correct"] = (not r["refused"]) and (date_in(r["answer"], q["gold"]) if q["kind"] == "closing_date"
                                                   else buyer_in(r["answer"], q["gold"]))
     else:
@@ -162,6 +164,13 @@ summary = {
     "unanswerable_refused": mean([r["refused"] for r in una]),
     "all_citations_valid": mean([not r["invalid_citations"] for r in rows]),
     "grounded": mean([r["grounded"] for r in rows]),
+    # retrieval distances (cosine; lower = closer) to see where a relevance cut-off can sit
+    "max_distance_used": vectors.MAX_DISTANCE,
+    "gold_distance_median": statistics.median(g) if (g := [r["gold_distance"] for r in ans if r["gold_distance"] is not None]) else None,
+    "gold_distance_max": max(g) if g else None,
+    "unanswerable_top_distance_min": min(u) if (u := [r["top_distance"] for r in una if r["top_distance"] is not None]) else None,
+    "unanswerable_top_distance_median": statistics.median(u) if u else None,
+    "empty_or_error_answers": sum(r["answer"].startswith("ERROR") for r in rows),
     "median_seconds_per_answer": statistics.median(secs) if secs else None,
     "tokens": {k: sum(int(r["usage"].get(k, 0) or 0) for r in rows) for k in ("inputTokens", "outputTokens")},
     "models": {"answer": MODEL_ID, "embeddings": vectors.EMBED_MODEL, "dimensions": vectors.DIM,

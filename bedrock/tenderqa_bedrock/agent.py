@@ -22,11 +22,14 @@ MODEL_ID = os.environ.get("MODEL_ID", "eu.amazon.nova-lite-v1:0")
 TENDERS_TABLE = os.environ.get("TENDERS_TABLE", "tender-radar-tenders")
 TENDERS_REGION = os.environ.get("TENDERS_REGION", "eu-north-1")
 NOT_FOUND = "I couldn't find that in the tender documents I've read."
+REFUSAL = re.compile(r"\b(couldn'?t|could not|can'?t|cannot|unable to) (find|locate)\b|\bno (such )?tender\b", re.I)
 CITE = re.compile(r"\[([^\[\]\s]+:\d+)\]")
 
 SYSTEM = f"""You help a South African supplier decide whether and how to bid on public tenders.
 Use the tools to find facts; answer ONLY from what the tools return.
-- Cite every fact from a document with its passage id in square brackets, exactly as given, like [ocds-9t57fa-180574:3].
+- Cite every fact with the passage id shown in square brackets before that passage, copied exactly.
+  Never write a passage id you were not shown.
+- Passages are tender listings (title, reference, buyer, closing date) and pages of tender documents.
 - Give dates, amounts, CIDB grades and document names exactly as written.
 - If the passages are about a different tender than the one asked about, or do not contain the answer,
   reply exactly: "{NOT_FOUND}"
@@ -56,11 +59,11 @@ def ask(question: str, ocid: str = "") -> dict:
 
     @tool
     def search_tender_documents(query: str, tender_ocid: str = "") -> str:
-        """Search the tender documents (PDF passages). Pass tender_ocid to search only one tender.
+        """Search tender listings and tender document passages. Pass tender_ocid to search only one tender.
 
         Args:
             query: what to look for, in plain words
-            tender_ocid: optional OCDS id of one tender, e.g. ocds-9t57fa-180574
+            tender_ocid: optional OCDS id of one tender, only if the user or a passage gave it
         """
         hits = [h for h in vectors.search(query, tender_ocid or ocid) if h["distance"] <= vectors.MAX_DISTANCE]
         calls.append({"tool": "search_tender_documents", "query": query, "hits": len(hits)})
@@ -100,7 +103,7 @@ def ask(question: str, ocid: str = "") -> dict:
                          for i in items)
 
     agent = Agent(model=BedrockModel(model_id=MODEL_ID, region_name=vectors.REGION, boto_client_config=vectors.RETRY,
-                                     temperature=0.1, max_tokens=700),
+                                     temperature=0.1, max_tokens=1000),
                   system_prompt=SYSTEM, tools=[search_tender_documents, get_tender, buyer_history], callback_handler=None)
     prompt = question if not ocid else f"{question}\n(The question is about tender {ocid}.)"
     t0 = time.time()
@@ -109,7 +112,9 @@ def ask(question: str, ocid: str = "") -> dict:
     answer = re.sub(r"<thinking>.*?</thinking>", "", str(result), flags=re.S).strip()
     cited = CITE.findall(answer)
     valid = [c for c in cited if c in seen]
-    refused = NOT_FOUND.lower()[:30] in answer.lower()
+    if not answer:  # the model produced no answer text: treat as "not found" rather than show nothing
+        answer = NOT_FOUND
+    refused = bool(REFUSAL.search(answer))
     usage = {}
     try:
         usage = dict(result.metrics.accumulated_usage)

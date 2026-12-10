@@ -103,7 +103,7 @@ jobs:
         run: |
           mkdir -p results/aws
           set -o pipefail
-          python bedrock/eval_listings.py 7 30 10 2>&1 | tee results/aws/bedrock_listings.log
+          QA_MAX_DISTANCE=0.9 python bedrock/eval_listings.py 7 30 10 2>&1 | tee results/aws/bedrock_listings.log
       - name: Document benchmark (same tenders, passages and questions as the Gemini/pgvector run)
         if: always() && hashFiles('build/passages.json') != ''
         env: { VECTOR_INDEX: tender-docs-benchmark }
