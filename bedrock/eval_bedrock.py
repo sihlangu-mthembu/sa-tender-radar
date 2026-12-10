@@ -23,26 +23,39 @@ from tenderqa_bedrock import vectors  # noqa: E402
 from tenderqa_bedrock.agent import MODEL_ID, ask  # noqa: E402
 
 a, b, n = sys.argv[1], sys.argv[2], int(sys.argv[3])
+PASSAGES = "build/passages.json"
 items = [json.loads(l) for l in open("qa/eval/testset.jsonl")]
 mean = lambda xs: round(sum(xs) / len(xs), 3) if xs else None  # noqa: E731
 
 # ---- 1. same tenders, same order, same chunks ----
-import zlib  # noqa: E402
-tenders = fetch(a, b)
-tenders.sort(key=lambda t: zlib.crc32(str(t["ocid"]).encode()))
-tenders = [t for t in tenders if t.get("ocid") and t.get("documents")][:n]
-passages, with_text, pages = [], 0, 0
-for t in tenders:
-    try:
-        chunks, nd, npg = tender_chunks(t)
-    except Exception as e:
-        print(f"{t['ocid']}: could not read ({type(e).__name__})")
-        continue
-    pages += npg
-    with_text += bool(chunks)
-    for i, c in enumerate(chunks):
-        passages.append({"id": f"{t['ocid']}:{i}", "text": c.page_content, **c.metadata})
-    print(f"{t['ocid']}: {len(chunks)} passages")
+# The eTenders document download is slow (~40 min), so "--prepare" runs it on its own, before any AWS credentials
+# are issued, and saves the passages. The scoring run then reads that file.
+if "--prepare" in sys.argv or not os.path.exists(PASSAGES):
+    import zlib  # noqa: E402
+    tenders = fetch(a, b)
+    tenders.sort(key=lambda t: zlib.crc32(str(t["ocid"]).encode()))
+    tenders = [t for t in tenders if t.get("ocid") and t.get("documents")][:n]
+    passages, with_text, pages = [], 0, 0
+    for t in tenders:
+        try:
+            chunks, nd, npg = tender_chunks(t)
+        except Exception as e:
+            print(f"{t['ocid']}: could not read ({type(e).__name__})")
+            continue
+        pages += npg
+        with_text += bool(chunks)
+        for i, c in enumerate(chunks):
+            passages.append({"id": f"{t['ocid']}:{i}", "text": c.page_content, **c.metadata})
+        print(f"{t['ocid']}: {len(chunks)} passages", flush=True)
+    os.makedirs("build", exist_ok=True)
+    json.dump({"tenders": len(tenders), "with_text": with_text, "pages": pages, "passages": passages},
+              open(PASSAGES, "w"), default=str)
+    if "--prepare" in sys.argv:
+        print(f"saved {len(passages)} passages from {len(tenders)} tenders to {PASSAGES}")
+        sys.exit(0)
+saved = json.load(open(PASSAGES))
+passages, with_text, pages = saved["passages"], saved["with_text"], saved["pages"]
+tenders = [None] * saved["tenders"]
 gold = {it["gold_chunk"] for it in items if it["type"] == "answerable"}
 reproduced = gold & {p["id"] for p in passages}
 print(f"{len(tenders)} tenders, {with_text} with text, {len(passages)} passages; gold passages reproduced {len(reproduced)}/{len(gold)}")
@@ -58,7 +71,11 @@ time.sleep(5)
 # ---- 3 + 4. retrieval and answers ----
 rows = []
 for it in items:
-    hits = vectors.search(it["question"])
+    try:
+        hits = vectors.search(it["question"])
+    except Exception as e:
+        print(it["id"], "search failed", type(e).__name__)
+        hits = []
     ids, ocids = [h["chunk_id"] for h in hits], [h["ocid"] for h in hits]
     try:
         r = ask(it["question"])
@@ -74,7 +91,7 @@ for it in items:
         row["chunk_hit"] = it["gold_chunk"] in ids
         row["gold_reproduced"] = it["gold_chunk"] in reproduced
     rows.append(row)
-    print(it["id"], "refused" if r["refused"] else f"cited={len(r['sources'])}", r["answer"][:90].replace("\n", " "))
+    print(it["id"], "refused" if r["refused"] else f"cited={len(r['sources'])}", r["answer"][:90].replace("\n", " "), flush=True)
 
 ans = [r for r in rows if r["type"] == "answerable"]
 una = [r for r in rows if r["type"] == "unanswerable"]
