@@ -1,24 +1,117 @@
 {
- "run_id": "20261210T191144",
- "pipeline_status": "NotStarted",
- "reason": "No SageMaker instance quota in this account for the candidate types",
- "no_quota": {
-  "training": [
-   "ml.m5.large",
-   "ml.m5.xlarge",
-   "ml.m4.xlarge",
-   "ml.c5.xlarge",
-   "ml.t3.medium",
-   "ml.t3.large",
-   "ml.m6i.large",
-   "ml.m7i.large",
-   "ml.c7i.large",
-   "ml.r5.large",
-   "ml.c6i.xlarge",
-   "ml.m5.2xlarge",
-   "ml.c4.xlarge"
-  ],
-  "processing": []
+ "run_id": "20261210T193504",
+ "pipeline_status": "Succeeded",
+ "steps": [
+  {
+   "step": "Train",
+   "status": "Succeeded",
+   "reason": "",
+   "seconds": 303
+  },
+  {
+   "step": "Evaluate",
+   "status": "Succeeded",
+   "reason": "",
+   "seconds": 303
+  },
+  {
+   "step": "QualityGate",
+   "status": "Succeeded",
+   "reason": "",
+   "seconds": 0
+  },
+  {
+   "step": "Register-RegisterModel",
+   "status": "Succeeded",
+   "reason": "",
+   "seconds": 1
+  },
+  {
+   "step": "ScoreRecentTenders",
+   "status": "Succeeded",
+   "reason": "",
+   "seconds": 303
+  }
+ ],
+ "evaluation": {
+  "metrics": {
+   "accuracy": 0.7687,
+   "macro_f1": 0.5772,
+   "majority_baseline_accuracy": 0.6735,
+   "lift_over_baseline": 0.0952
+  },
+  "test_rows": 147,
+  "train_rows": 627,
+  "majority_class": "Services",
+  "top_confusions": [
+   {
+    "buyer_chose": "Services",
+    "model_said": "Goods",
+    "count": 10
+   },
+   {
+    "buyer_chose": "Works (construction)",
+    "model_said": "Services",
+    "count": 9
+   },
+   {
+    "buyer_chose": "Goods",
+    "model_said": "Services",
+    "count": 9
+   },
+   {
+    "buyer_chose": "Consultancy / Professional services",
+    "model_said": "Services",
+    "count": 3
+   },
+   {
+    "buyer_chose": "Works (construction)",
+    "model_said": "Consultancy / Professional services",
+    "count": 1
+   },
+   {
+    "buyer_chose": "Works (construction)",
+    "model_said": "Goods",
+    "count": 1
+   },
+   {
+    "buyer_chose": "Consultancy / Professional services",
+    "model_said": "Works (construction)",
+    "count": 1
+   }
+  ]
+ },
+ "registered_model": {
+  "arn": "arn:aws:sagemaker:eu-north-1:024196520992:model-package/tender-radar-category/2",
+  "status": "PendingManualApproval"
+ },
+ "flagged_tenders": 7,
+ "quality_bar": {
+  "min_macro_f1": 0.5,
+  "must_beat_majority_baseline": true
+ },
+ "trained_in": "processing job (ml.t3.medium); no training-instance quota",
+ "instances": {
+  "training": null,
+  "processing": "ml.t3.medium",
+  "no_quota": {
+   "training": [
+    "ml.m5.large",
+    "ml.m5.xlarge",
+    "ml.m4.xlarge",
+    "ml.c5.xlarge",
+    "ml.t3.medium",
+    "ml.t3.large",
+    "ml.m6i.large",
+    "ml.m7i.large",
+    "ml.c7i.large",
+    "ml.r5.large",
+    "ml.c6i.xlarge",
+    "ml.m5.2xlarge",
+    "ml.c4.xlarge"
+   ],
+   "processing": []
+  }
  },
  "region": "eu-north-1"
 }

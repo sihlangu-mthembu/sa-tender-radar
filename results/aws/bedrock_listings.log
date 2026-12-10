@@ -1,36 +1,74 @@
-Traceback (most recent call last):
-  File "/home/runner/work/sa-tender-radar/sa-tender-radar/bedrock/eval_listings.py", line 65, in <module>
-    loaded = vectors.put_passages(passages)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/sa-tender-radar/sa-tender-radar/bedrock/tenderqa_bedrock/vectors.py", line 68, in put_passages
-    vecs = embed_many([p["text"] for p in passages])
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/sa-tender-radar/sa-tender-radar/bedrock/tenderqa_bedrock/vectors.py", line 47, in embed_many
-    return list(ex.map(embed, texts))
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
-    yield _result_or_cancel(fs.pop())
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
-    return fut.result(timeout)
-           ^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 449, in result
-    return self.__get_result()
-           ^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
-    raise self._exception
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/thread.py", line 59, in run
-    result = self.fn(*self.args, **self.kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/sa-tender-radar/sa-tender-radar/bedrock/tenderqa_bedrock/vectors.py", line 41, in embed
-    out = _bedrock().invoke_model(modelId=EMBED_MODEL, body=body, contentType="application/json", accept="application/json")
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 612, in _api_call
-    return self._make_api_call(operation_name, kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 1100, in _make_api_call
-    raise error_class(parsed_response, operation_name)
-botocore.errorfactory.ThrottlingException: An error occurred (ThrottlingException) when calling the InvokeModel operation (reached max retries: 2): Too many requests, please wait before trying again.
+798 listings saved, 540 published since 2026-12-03, 540 indexed
+date-0 BAD I couldn't find that in the tender documents I've read.
+buyer-1 OK  The organisation that issued tender reference SAST/RFQ/2026-2027/634 is The South African State Thea
+date-2 BAD I couldn't find that in the tender documents I've read.
+buyer-3 OK  The organisation that issued tender reference 63 OF 2026 is Makhado Local Municipality [ocds-9t57fa-
+date-4 BAD I couldn't find that in the tender documents I've read.
+buyer-5 BAD I couldn't find that in the tender documents I've read.
+date-6 BAD I couldn't find that in the tender documents I've read.
+buyer-7 BAD I couldn't find that in the tender documents I've read. Do you have the name of the organization tha
+date-8 BAD I couldn't find that in the tender documents I've read. The tender details provided do not match the
+buyer-9 BAD I couldn't find that in the tender documents I've read. Could you provide more information or contex
+date-10 BAD I couldn't find that in the tender documents I've read.
+buyer-11 BAD I couldn't find that in the tender documents I've read.
+date-12 BAD I couldn't find that in the tender documents I've read.
+buyer-13 OK  The organization that issued tender reference E2170GXMPKUSCANCEL is ESKOM [ocds-9t57fa-181816:0].
+date-14 BAD I couldn't find the closing date for the tender "Re-advertisement: Provision of Travel Agency Servic
+buyer-15 BAD The organization that issued tender reference KZNGFA - RFP 2026/01 INT is the Development Bank of So
+date-16 BAD I couldn't find that in the tender documents I've read.
+buyer-17 BAD I couldn't find that in the tender documents I've read.
+date-18 BAD I couldn't find the closing date for the tender "Re-advertisement: Panel of service providers for th
+buyer-19 BAD I couldn't find that in the tender documents I've read. Can you provide more information or context 
+date-20 BAD I couldn't find the closing date for the specified tender in the documents I've read.
+buyer-21 OK  The organization that issued tender reference RFP/SASSETA/26271106/1 is the Safety and Security Sect
+date-22 BAD I couldn't find that in the tender documents I've read. Can you provide more details about the tende
+buyer-23 BAD I couldn't find the issuing organization for the tender reference RFQ-112831 in the documents I've r
+date-24 BAD I couldn't find that in the tender documents I've read.
+buyer-25 OK  The organization that issued tender reference E2386GXMPKUSR is ESKOM [ocds-9t57fa-181543:0].
+date-26 BAD I couldn't find that in the tender documents I've read.
+buyer-27 BAD 
+date-28 BAD I couldn't find that in the tender documents I've read.
+buyer-29 BAD I couldn't find that in the tender documents I've read.
+none-0 BAD 
+none-1 BAD The closing date of the tender for dragon-proof fencing for the Kruger rangers' hostel is January 12
+none-2 BAD I couldn't find the closing date for tender reference ZQX-9437/2026 in the documents I've read. Coul
+none-3 OK  I couldn't find that in the tender documents I've read.
+none-4 BAD 
+none-5 BAD I couldn't find a tender for a ski lift at Durban beachfront in the documents I've read. [ocds-9t57f
+none-6 BAD I couldn't find the closing date for tender reference ZQX-3140/2026 in the documents I've read. Coul
+none-7 BAD 
+none-8 BAD I couldn't find the closing date for tender reference ZQX-3291/2026 in the tender documents I've rea
+none-9 BAD 
+/home/runner/work/sa-tender-radar/sa-tender-radar/bedrock/eval_listings.py:169: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  "run_at": datetime.utcnow().isoformat(timespec="seconds") + "Z",
+{
+ "test": "listings (DynamoDB), answers checked by code",
+ "listings_indexed": 540,
+ "since": "2026-12-03",
+ "questions": 40,
+ "answerable": 30,
+ "unanswerable": 10,
+ "k": 6,
+ "tender_hit_at_k": 0.767,
+ "answer_correct": 0.167,
+ "answer_correct_closing_date": 0.0,
+ "answer_correct_buyer": 0.333,
+ "answered_with_citation": 0.167,
+ "wrongly_refused": 0.633,
+ "unanswerable_refused": 0.1,
+ "all_citations_valid": 0.95,
+ "grounded": 0.65,
+ "median_seconds_per_answer": 4.550000000000001,
+ "tokens": {
+  "inputTokens": 93315,
+  "outputTokens": 6725
+ },
+ "models": {
+  "answer": "eu.amazon.nova-lite-v1:0",
+  "embeddings": "amazon.titan-embed-text-v2:0",
+  "dimensions": 1024,
+  "agent": "Strands Agents",
+  "vector_store": "Amazon S3 Vectors"
+ },
+ "run_at": "2026-12-10T19:49:51Z"
+}

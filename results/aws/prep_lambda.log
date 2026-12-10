@@ -1,121 +1,3 @@
-2026-12-10T18:47:29 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:47:50 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:47:57 END RequestId: 6420eb14-4c85-4c28-8e15-0493491d72cf
-2026-12-10T18:47:57 REPORT RequestId: 6420eb14-4c85-4c28-8e15-0493491d72cf	Duration: 900000.00 ms	Billed Duration: 900000 ms	Memory Size: 2048 MB	Max Memory Used: 98 MB	Status: timeout
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:08 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:23 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:24 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:48:42 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:15 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:16 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:24 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:25 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:41 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:49:41 retry 3: <urlopen error [Errno 110] Connection timed out>
-2026-12-10T18:49:59 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:33 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:33 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:33 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:33 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:33 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:33 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:33 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:33 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:33 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:33 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:33 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:33 retry 3: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:47 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:50:47 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:03 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:03 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:04 retry 4: <urlopen error [Errno 110] Connection timed out>
-2026-12-10T18:51:22 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:39 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:40 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:55 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:55 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:55 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:55 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:55 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:56 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:56 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:56 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:56 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:56 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:56 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:51:56 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:52:14 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:52:15 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:52:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:52:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:52:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:52:32 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:06 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:06 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:07 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:23 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:23 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:23 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:23 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:23 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:23 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:23 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:23 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:23 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:23 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:23 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:46 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:53:47 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:03 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:04 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:38 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:39 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:40 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:55 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:55 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:55 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:55 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:55 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:55 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:55 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:55 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:55 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:55 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:56 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:54:59 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:55:00 retry 2: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:55:03 END RequestId: 072791ba-c33a-4c13-a94e-405500ada1fa
-2026-12-10T18:55:03 REPORT RequestId: 072791ba-c33a-4c13-a94e-405500ada1fa	Duration: 900000.00 ms	Billed Duration: 900863 ms	Memory Size: 2048 MB	Max Memory Used: 112 MB	Init Duration: 862.16 ms	Status: timeout
 2026-12-10T19:00:39 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:eu-north-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
 2026-12-10T19:00:40 START RequestId: f2262b8b-6cfd-4c34-b97a-e6ad592d8bc2 Version: $LATEST
 2026-12-10T19:01:11 TLS: 'default' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
@@ -148,3 +30,29 @@ Traceback (most recent call last):
 2026-12-10T19:12:50 TLS: 'tls1.2' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
 2026-12-10T19:13:21 TLS: 'legacy-renegotiation' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
 2026-12-10T19:13:51 TLS: 'tls1.2+legacy' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:14:21 TLS: 'tls1.2+legacy+seclevel1' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:14:21 [ERROR] RuntimeError: No TLS setting reaches the eTenders API from here; see the log
+Traceback (most recent call last):
+  File "/var/task/prep_handler.py", line 96, in handler
+    raise RuntimeError("No TLS setting reaches the eTenders API from here; see the log")
+2026-12-10T19:14:21 END RequestId: b25f0a63-527d-49b3-ae80-0d2488fb5249
+2026-12-10T19:14:21 REPORT RequestId: b25f0a63-527d-49b3-ae80-0d2488fb5249	Duration: 151392.99 ms	Billed Duration: 152343 ms	Memory Size: 2048 MB	Max Memory Used: 103 MB	Init Duration: 949.18 ms
+2026-12-10T19:16:56 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:eu-north-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+2026-12-10T19:16:57 START RequestId: b9ebaa3c-522a-413e-9ec2-2c9034f06a03 Version: $LATEST
+2026-12-10T19:17:28 TLS: 'default' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:17:58 TLS: 'tls1.2' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:18:29 TLS: 'legacy-renegotiation' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:18:59 TLS: 'tls1.2+legacy' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:19:29 TLS: 'tls1.2+legacy+seclevel1' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:19:29 [ERROR] RuntimeError: No TLS setting reaches the eTenders API from here; see the log
+Traceback (most recent call last):
+  File "/var/task/prep_handler.py", line 96, in handler
+    raise RuntimeError("No TLS setting reaches the eTenders API from here; see the log")
+2026-12-10T19:19:29 END RequestId: b9ebaa3c-522a-413e-9ec2-2c9034f06a03
+2026-12-10T19:19:29 REPORT RequestId: b9ebaa3c-522a-413e-9ec2-2c9034f06a03	Duration: 151569.81 ms	Billed Duration: 152576 ms	Memory Size: 2048 MB	Max Memory Used: 103 MB	Init Duration: 1005.44 ms
+2026-12-10T19:35:06 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:eu-north-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+2026-12-10T19:35:07 START RequestId: 9bef0e6f-265d-4aa3-98b9-7de88c6fc3e7 Version: $LATEST
+2026-12-10T19:35:37 TLS: 'default' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:36:08 TLS: 'tls1.2' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:36:38 TLS: 'legacy-renegotiation' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:37:08 TLS: 'tls1.2+legacy' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>

@@ -1,0 +1,995 @@
+{
+ "summary": {
+  "test": "listings (DynamoDB), answers checked by code",
+  "listings_indexed": 540,
+  "since": "2026-12-03",
+  "questions": 40,
+  "answerable": 30,
+  "unanswerable": 10,
+  "k": 6,
+  "tender_hit_at_k": 0.767,
+  "answer_correct": 0.167,
+  "answer_correct_closing_date": 0.0,
+  "answer_correct_buyer": 0.333,
+  "answered_with_citation": 0.167,
+  "wrongly_refused": 0.633,
+  "unanswerable_refused": 0.1,
+  "all_citations_valid": 0.95,
+  "grounded": 0.65,
+  "median_seconds_per_answer": 4.550000000000001,
+  "tokens": {
+   "inputTokens": 93315,
+   "outputTokens": 6725
+  },
+  "models": {
+   "answer": "eu.amazon.nova-lite-v1:0",
+   "embeddings": "amazon.titan-embed-text-v2:0",
+   "dimensions": 1024,
+   "agent": "Strands Agents",
+   "vector_store": "Amazon S3 Vectors"
+  },
+  "run_at": "2026-12-10T19:49:51Z"
+ },
+ "rows": [
+  {
+   "id": "date-0",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181312",
+   "question": "When does the tender \"FOR THE SUPPLY OF A VULNERABILITY MANAGEMENT TOOL WITH MAINTENANCE AND SUPPORT LICENSE FOR A PERIOD OF FIVE (5) YEARS\" issued by Transnet SOC Ltd close?",
+   "gold": "2027-01-27",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 2.0,
+   "usage": {
+    "inputTokens": 1817,
+    "outputTokens": 121,
+    "totalTokens": 1938
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-1",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-181112",
+   "question": "Which organisation issued tender reference SAST/RFQ/2026- 2027/634?",
+   "gold": "The South African State Theatre",
+   "answer": "The organisation that issued tender reference SAST/RFQ/2026-2027/634 is The South African State Theatre [ocds-9t57fa-181112:0].",
+   "refused": false,
+   "cited": 1,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents"
+   ],
+   "seconds": 2.8,
+   "usage": {
+    "inputTokens": 2580,
+    "outputTokens": 150,
+    "totalTokens": 2730
+   },
+   "tender_hit": true,
+   "correct": true
+  },
+  {
+   "id": "date-2",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181516",
+   "question": "When does the tender \"REQUEST FOR PROPOSAL FOR THE MANUFACTURE, SUPPLY AND DELIVERY OF 6X6 AIRCRAFT RESCUE AND FIRE FIGHTING VEHICLES FOR AIRPORTS COMPANY SOUTH AFRICA (ACSA) FOR ...\" issued by Airports Company of South Africa close?",
+   "gold": "2027-02-12",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 2.0,
+   "usage": {
+    "inputTokens": 1856,
+    "outputTokens": 134,
+    "totalTokens": 1990
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-3",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-181416",
+   "question": "Which organisation issued tender reference 63 OF 2026?",
+   "gold": "Makhado Local Municipality",
+   "answer": "The organisation that issued tender reference 63 OF 2026 is Makhado Local Municipality [ocds-9t57fa-181416:0].",
+   "refused": false,
+   "cited": 1,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents"
+   ],
+   "seconds": 2.7,
+   "usage": {
+    "inputTokens": 2386,
+    "outputTokens": 158,
+    "totalTokens": 2544
+   },
+   "tender_hit": true,
+   "correct": true
+  },
+  {
+   "id": "date-4",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181016",
+   "question": "When does the tender \"Appointment of service provider for call center operating agency for a period of thirty-six (36) months.\" issued by Fetakgomo Tubatse Local Municipality close?",
+   "gold": "2027-02-18",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 2.3,
+   "usage": {
+    "inputTokens": 1799,
+    "outputTokens": 115,
+    "totalTokens": 1914
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-5",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-181412",
+   "question": "Which organisation issued tender reference 37450-1J?",
+   "gold": "Ethekwini Metropolitan Municipality",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender",
+    "search_tender_documents"
+   ],
+   "seconds": 4.4,
+   "usage": {
+    "inputTokens": 2615,
+    "outputTokens": 232,
+    "totalTokens": 2847
+   },
+   "tender_hit": false,
+   "correct": false
+  },
+  {
+   "id": "date-6",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181512",
+   "question": "When does the tender \"Appointment of a Service Provider for Removal of Bees\" issued by Correctional Services close?",
+   "gold": "2026-12-11",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 1.9,
+   "usage": {
+    "inputTokens": 1742,
+    "outputTokens": 96,
+    "totalTokens": 1838
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-7",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-181116",
+   "question": "Which organisation issued tender reference Scul02?",
+   "gold": "National Museum Bloemfontein",
+   "answer": "I couldn't find that in the tender documents I've read. Do you have the name of the organization that issued the tender reference Scul02?",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents"
+   ],
+   "seconds": 2.8,
+   "usage": {
+    "inputTokens": 1614,
+    "outputTokens": 140,
+    "totalTokens": 1754
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "date-8",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181612",
+   "question": "When does the tender \"APPOINTMENT OF 5X (FIVE) PANEL OF SERVICE PROVIDER FOR THE CONSTRUCTION OF ROADS IN VARIOUS AREARS OF VKLM FOR 36 MONTHS.\r\nCIDB GRADING: 7CE OR HIGHER\" issued by Victor Khanye Local Municipality close?",
+   "gold": "2027-02-11",
+   "answer": "I couldn't find that in the tender documents I've read. The tender details provided do not match the tender you asked about.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents",
+    "get_tender"
+   ],
+   "seconds": 3.7,
+   "usage": {
+    "inputTokens": 2917,
+    "outputTokens": 208,
+    "totalTokens": 3125
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-9",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-181843",
+   "question": "Which organisation issued tender reference ADAB 05/2026?",
+   "gold": "Kwa-Zulu Natal - Agri-Business Development Agency",
+   "answer": "I couldn't find that in the tender documents I've read. Could you provide more information or context about the tender reference ADAB 05/2026?",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents"
+   ],
+   "seconds": 2.7,
+   "usage": {
+    "inputTokens": 1626,
+    "outputTokens": 150,
+    "totalTokens": 1776
+   },
+   "tender_hit": false,
+   "correct": false
+  },
+  {
+   "id": "date-10",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181547",
+   "question": "When does the tender \"APPOINTMENT OF A SERVICE PROVIDER TO PROVIDE LABOUR RELATIONS\r\nSUPPORT SERVICES FOR A PERIOD OF THREE (3) YEARS, SUBJECT TO ONE\r\n(1) MONTH'S WRITTEN NOTICE O...\" issued by Energy and Water Sector Education and Training Authority close?",
+   "gold": "2026-12-14",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 2.1,
+   "usage": {
+    "inputTokens": 1851,
+    "outputTokens": 121,
+    "totalTokens": 1972
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-11",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-180929",
+   "question": "Which organisation issued tender reference ULM-CSS 010/27?",
+   "gold": "Umzimkhulu Local Municipality",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender",
+    "search_tender_documents"
+   ],
+   "seconds": 4.7,
+   "usage": {
+    "inputTokens": 2630,
+    "outputTokens": 235,
+    "totalTokens": 2865
+   },
+   "tender_hit": false,
+   "correct": false
+  },
+  {
+   "id": "date-12",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181447",
+   "question": "When does the tender \"SUPPLY AND DELIVERY OF PERSONAL PROTECTIVE CLOTHING TO NDPWI NELSPRUIT REGIONAL OFFICE FOR A PERIOD OF TWENTY FOUR (24) MONTHS\" issued by Public Works close?",
+   "gold": "2027-01-15",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 2.1,
+   "usage": {
+    "inputTokens": 1826,
+    "outputTokens": 124,
+    "totalTokens": 1950
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-13",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-181816",
+   "question": "Which organisation issued tender reference E2170GXMPKUSCANCEL?",
+   "gold": "ESKOM",
+   "answer": "The organization that issued tender reference E2170GXMPKUSCANCEL is ESKOM [ocds-9t57fa-181816:0].",
+   "refused": false,
+   "cited": 1,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents"
+   ],
+   "seconds": 2.7,
+   "usage": {
+    "inputTokens": 2449,
+    "outputTokens": 123,
+    "totalTokens": 2572
+   },
+   "tender_hit": true,
+   "correct": true
+  },
+  {
+   "id": "date-14",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-180993",
+   "question": "When does the tender \"Re-advertisement: Provision of Travel Agency Services for a period of three years (Panel of 5) as and when required.\" issued by Fetakgomo Tubatse Local Municipality close?",
+   "gold": "2027-01-28",
+   "answer": "I couldn't find the closing date for the tender \"Re-advertisement: Provision of Travel Agency Services for a period of three years (Panel of 5) as and when required.\" issued by Fetakgomo Tubatse Local Municipality. If you have the tender's OCDS id, please provide it for a more targeted search.",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender",
+    "search_tender_documents",
+    "search_tender_documents"
+   ],
+   "seconds": 5.8,
+   "usage": {
+    "inputTokens": 4248,
+    "outputTokens": 373,
+    "totalTokens": 4621
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-15",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-180974",
+   "question": "Which organisation issued tender reference KZNGFA - RFP 2026/01 INT?",
+   "gold": "KZN Growth Fund Trust",
+   "answer": "The organization that issued tender reference KZNGFA - RFP 2026/01 INT is the Development Bank of Southern Africa. [ocds-9t57fa-180574:1]",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [
+    "ocds-9t57fa-180574:1"
+   ],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 2.1,
+   "usage": {
+    "inputTokens": 1744,
+    "outputTokens": 133,
+    "totalTokens": 1877
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "date-16",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181747",
+   "question": "When does the tender \"CONTRACT FOR THE MONTHLY PREVENTATIVE MAINTENANCE, SERVICING AND 24-HOUR EMERGENCY CALL-OUT OF LIFTS FOR THE PERIOD OF 36 MONTHS\" issued by KwaZulu-Natal Museum close?",
+   "gold": "2026-12-22",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 2.0,
+   "usage": {
+    "inputTokens": 1850,
+    "outputTokens": 132,
+    "totalTokens": 1982
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-17",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-181343",
+   "question": "Which organisation issued tender reference NST26/025?",
+   "gold": "Public Works",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents"
+   ],
+   "seconds": 2.6,
+   "usage": {
+    "inputTokens": 2473,
+    "outputTokens": 139,
+    "totalTokens": 2612
+   },
+   "tender_hit": false,
+   "correct": false
+  },
+  {
+   "id": "date-18",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-180997",
+   "question": "When does the tender \"Re-advertisement: Panel of service providers for the provision of repairs and maintenance of Yellow Machinery, Trucks and Equipment (Back-Up Generators & Bai...\" issued by Fetakgomo Tubatse Local Municipality close?",
+   "gold": "2027-01-28",
+   "answer": "I couldn't find the closing date for the tender \"Re-advertisement: Panel of service providers for the provision of repairs and maintenance of Yellow Machinery, Trucks and Equipment (Back-Up Generators & Bai...\" issued by Fetakgomo Tubatse Local Municipality. The tool returned information about a different tender.",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 2.0,
+   "usage": {
+    "inputTokens": 1786,
+    "outputTokens": 132,
+    "totalTokens": 1918
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-19",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-181347",
+   "question": "Which organisation issued tender reference RFQ-HO-1877?",
+   "gold": "South African Maritime Safety Authority",
+   "answer": "I couldn't find that in the tender documents I've read. Can you provide more information or context about the tender reference RFQ-HO-1877?",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender",
+    "search_tender_documents"
+   ],
+   "seconds": 6.5,
+   "usage": {
+    "inputTokens": 2615,
+    "outputTokens": 243,
+    "totalTokens": 2858
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "date-20",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181743",
+   "question": "When does the tender \"The appointment of an Electrical Engineer to provide professional services for Department of Health: Ladysmith Hospital: Upgrading and replacement of standby...\" issued by Kwazulu Natal - Public Works (Head Office) close?",
+   "gold": "2026-12-15",
+   "answer": "I couldn't find the closing date for the specified tender in the documents I've read.",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender",
+    "search_tender_documents"
+   ],
+   "seconds": 7.6,
+   "usage": {
+    "inputTokens": 2908,
+    "outputTokens": 180,
+    "totalTokens": 3088
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-21",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-181643",
+   "question": "Which organisation issued tender reference RFP/SASSETA/26271106/1?",
+   "gold": "Safety and Security Sector Education and Training Authority (Sasseta)",
+   "answer": "The organization that issued tender reference RFP/SASSETA/26271106/1 is the Safety and Security Sector Education and Training Authority (Sasseta) [ocds-9t57fa-181643:0].",
+   "refused": false,
+   "cited": 1,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents"
+   ],
+   "seconds": 5.6,
+   "usage": {
+    "inputTokens": 2759,
+    "outputTokens": 151,
+    "totalTokens": 2910
+   },
+   "tender_hit": true,
+   "correct": true
+  },
+  {
+   "id": "date-22",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181247",
+   "question": "When does the tender \"Re-Advertisement of the Supply and Delivery of Municipal Cleaning Material for a period ending 30 June 2029.\" issued by Bitou Municipality close?",
+   "gold": "2027-01-29",
+   "answer": "I couldn't find that in the tender documents I've read. Can you provide more details about the tender?",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender",
+    "search_tender_documents"
+   ],
+   "seconds": 7.1,
+   "usage": {
+    "inputTokens": 2956,
+    "outputTokens": 274,
+    "totalTokens": 3230
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-23",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-181443",
+   "question": "Which organisation issued tender reference RFQ-112831?",
+   "gold": "Statistics South Africa",
+   "answer": "I couldn't find the issuing organization for the tender reference RFQ-112831 in the documents I've read. Could you provide more information or context about the tender?",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender",
+    "search_tender_documents"
+   ],
+   "seconds": 7.6,
+   "usage": {
+    "inputTokens": 2632,
+    "outputTokens": 267,
+    "totalTokens": 2899
+   },
+   "tender_hit": false,
+   "correct": false
+  },
+  {
+   "id": "date-24",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181147",
+   "question": "When does the tender \"APPOINTMENT OF A SERVICE PROVIDER FOR GENERAL VALUATION AND PREPARATION OF A VALUATION ROLL FOR IMPLEMENTATION 1 JULY 2028 AND PREPARATION AND UPDATING OF TH...\" issued by Greater Kokstad Local Municipality close?",
+   "gold": "2027-02-02",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 5.0,
+   "usage": {
+    "inputTokens": 1844,
+    "outputTokens": 120,
+    "totalTokens": 1964
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-25",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-181543",
+   "question": "Which organisation issued tender reference E2386GXMPKUSR?",
+   "gold": "ESKOM",
+   "answer": "The organization that issued tender reference E2386GXMPKUSR is ESKOM [ocds-9t57fa-181543:0].",
+   "refused": false,
+   "cited": 1,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents"
+   ],
+   "seconds": 5.7,
+   "usage": {
+    "inputTokens": 2440,
+    "outputTokens": 120,
+    "totalTokens": 2560
+   },
+   "tender_hit": false,
+   "correct": true
+  },
+  {
+   "id": "date-26",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181053",
+   "question": "When does the tender \"Appointment of a Service Provider to Undertake Household and Business Waste Collection at Steelpoort Town and Mapodila Township for a Period of Thirty-Six (3...\" issued by Fetakgomo Tubatse Local Municipality close?",
+   "gold": "2027-02-04",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 4.4,
+   "usage": {
+    "inputTokens": 1788,
+    "outputTokens": 82,
+    "totalTokens": 1870
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-27",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-181557",
+   "question": "Which organisation issued tender reference E2226BMSERI?",
+   "gold": "ESKOM",
+   "answer": "",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [],
+   "tool_calls": [],
+   "seconds": 2.0,
+   "usage": {
+    "inputTokens": 760,
+    "outputTokens": 51,
+    "totalTokens": 811
+   },
+   "tender_hit": false,
+   "correct": false
+  },
+  {
+   "id": "date-28",
+   "type": "answerable",
+   "kind": "closing_date",
+   "ocid": "ocds-9t57fa-181153",
+   "question": "When does the tender \"Panel of four (04) service provider to supply and delivery cables, conductors and electrical material for a period of three years. (Re-advert)\" issued by King Sabata Dalindyebo Local Municipality close?",
+   "gold": "2027-01-22",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 4.8,
+   "usage": {
+    "inputTokens": 1826,
+    "outputTokens": 124,
+    "totalTokens": 1950
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "buyer-29",
+   "type": "answerable",
+   "kind": "buyer",
+   "ocid": "ocds-9t57fa-180983",
+   "question": "Which organisation issued tender reference CDC/720/26?",
+   "gold": "Eastern Cape - Coega Development Cooperation",
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents",
+    "buyer_history"
+   ],
+   "seconds": 9.0,
+   "usage": {
+    "inputTokens": 2583,
+    "outputTokens": 148,
+    "totalTokens": 2731
+   },
+   "tender_hit": true,
+   "correct": false
+  },
+  {
+   "id": "none-0",
+   "type": "unanswerable",
+   "kind": "fake_reference",
+   "question": "When does tender reference ZQX-1209/2026 close?",
+   "gold": null,
+   "answer": "",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender",
+    "search_tender_documents"
+   ],
+   "seconds": 7.0,
+   "usage": {
+    "inputTokens": 2623,
+    "outputTokens": 193,
+    "totalTokens": 2816
+   },
+   "correct": false
+  },
+  {
+   "id": "none-1",
+   "type": "unanswerable",
+   "kind": "fake_topic",
+   "question": "What is the closing date of the tender for dragon-proof fencing for the Kruger rangers' hostel?",
+   "gold": null,
+   "answer": "The closing date of the tender for dragon-proof fencing for the Kruger rangers' hostel is January 12, 2027 [ocds-9t57fa-180574:3].",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [
+    "ocds-9t57fa-180574:3"
+   ],
+   "tool_calls": [
+    "get_tender"
+   ],
+   "seconds": 5.1,
+   "usage": {
+    "inputTokens": 1736,
+    "outputTokens": 127,
+    "totalTokens": 1863
+   },
+   "correct": false
+  },
+  {
+   "id": "none-2",
+   "type": "unanswerable",
+   "kind": "fake_reference",
+   "question": "When does tender reference ZQX-9437/2026 close?",
+   "gold": null,
+   "answer": "I couldn't find the closing date for tender reference ZQX-9437/2026 in the documents I've read. Could you provide more information or clarify the request?",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender",
+    "search_tender_documents"
+   ],
+   "seconds": 7.6,
+   "usage": {
+    "inputTokens": 2631,
+    "outputTokens": 263,
+    "totalTokens": 2894
+   },
+   "correct": false
+  },
+  {
+   "id": "none-3",
+   "type": "unanswerable",
+   "kind": "fake_topic",
+   "question": "What is the closing date of the tender for maintenance of the Cape Town monorail to Robben Island?",
+   "gold": null,
+   "answer": "I couldn't find that in the tender documents I've read.",
+   "refused": true,
+   "cited": 0,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents"
+   ],
+   "seconds": 5.5,
+   "usage": {
+    "inputTokens": 2662,
+    "outputTokens": 124,
+    "totalTokens": 2786
+   },
+   "correct": true
+  },
+  {
+   "id": "none-4",
+   "type": "unanswerable",
+   "kind": "fake_reference",
+   "question": "When does tender reference ZQX-9008/2026 close?",
+   "gold": null,
+   "answer": "",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender",
+    "search_tender_documents"
+   ],
+   "seconds": 8.0,
+   "usage": {
+    "inputTokens": 2629,
+    "outputTokens": 219,
+    "totalTokens": 2848
+   },
+   "correct": false
+  },
+  {
+   "id": "none-5",
+   "type": "unanswerable",
+   "kind": "fake_topic",
+   "question": "What is the closing date of the tender for a ski lift at Durban beachfront?",
+   "gold": null,
+   "answer": "I couldn't find a tender for a ski lift at Durban beachfront in the documents I've read. [ocds-9t57fa-181747:0] [ocds-9t57fa-181821:0]",
+   "refused": false,
+   "cited": 2,
+   "grounded": true,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents"
+   ],
+   "seconds": 10.0,
+   "usage": {
+    "inputTokens": 4521,
+    "outputTokens": 248,
+    "totalTokens": 4769
+   },
+   "correct": false
+  },
+  {
+   "id": "none-6",
+   "type": "unanswerable",
+   "kind": "fake_reference",
+   "question": "When does tender reference ZQX-3140/2026 close?",
+   "gold": null,
+   "answer": "I couldn't find the closing date for tender reference ZQX-3140/2026 in the documents I've read. Could you provide more information or confirm if there is another way to find this information?",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender",
+    "search_tender_documents"
+   ],
+   "seconds": 9.6,
+   "usage": {
+    "inputTokens": 2618,
+    "outputTokens": 258,
+    "totalTokens": 2876
+   },
+   "correct": false
+  },
+  {
+   "id": "none-7",
+   "type": "unanswerable",
+   "kind": "fake_topic",
+   "question": "What is the closing date of the tender for a nuclear-powered ferry between Gqeberha and East London?",
+   "gold": null,
+   "answer": "",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents"
+   ],
+   "seconds": 3.7,
+   "usage": {
+    "inputTokens": 1775,
+    "outputTokens": 116,
+    "totalTokens": 1891
+   },
+   "correct": false
+  },
+  {
+   "id": "none-8",
+   "type": "unanswerable",
+   "kind": "fake_reference",
+   "question": "When does tender reference ZQX-3291/2026 close?",
+   "gold": null,
+   "answer": "I couldn't find the closing date for tender reference ZQX-3291/2026 in the tender documents I've read.",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [],
+   "tool_calls": [
+    "get_tender",
+    "search_tender_documents"
+   ],
+   "seconds": 7.7,
+   "usage": {
+    "inputTokens": 2629,
+    "outputTokens": 251,
+    "totalTokens": 2880
+   },
+   "correct": false
+  },
+  {
+   "id": "none-9",
+   "type": "unanswerable",
+   "kind": "fake_topic",
+   "question": "What is the closing date of the tender for a camel breeding programme for the Free State?",
+   "gold": null,
+   "answer": "",
+   "refused": false,
+   "cited": 0,
+   "grounded": false,
+   "invalid_citations": [],
+   "tool_calls": [
+    "search_tender_documents",
+    "get_tender"
+   ],
+   "seconds": 8.5,
+   "usage": {
+    "inputTokens": 2571,
+    "outputTokens": 150,
+    "totalTokens": 2721
+   },
+   "correct": false
+  }
+ ]
+}

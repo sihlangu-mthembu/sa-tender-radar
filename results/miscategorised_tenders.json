@@ -1,0 +1,70 @@
+{
+ "scored": 408,
+ "flagged": 7,
+ "threshold": 0.8,
+ "tenders": [
+  {
+   "ocid": "ocds-9t57fa-181864",
+   "day": "2026-12-09",
+   "title": "SUPPLY AND DELIVERY OF INVENTORY ITEMS \r ",
+   "buyer": "Thembelihle Local Municipality",
+   "buyer_chose": "Works (construction)",
+   "text_suggests": "Goods",
+   "confidence": 0.986
+  },
+  {
+   "ocid": "ocds-9t57fa-181665",
+   "day": "2026-12-08",
+   "title": "SUPPLY, DELIVERY, AND INSTALLATION OF INTERIOR DESIGN ITEMS FOR THENDELE RESORT COTTAGES 1 AND 2, EZEMVELO KZN WILDLIFE",
+   "buyer": "Kwa-Zulu Natal - Ezemvelo KwaZulu-Natal Wildlife",
+   "buyer_chose": "Services",
+   "text_suggests": "Goods",
+   "confidence": 0.953
+  },
+  {
+   "ocid": "ocds-9t57fa-181575",
+   "day": "2026-12-08",
+   "title": "E3926GXMPCAM For the provision of stadium revamp for a period of 6 months at Camden Power Station.",
+   "buyer": "ESKOM",
+   "buyer_chose": "Works (construction)",
+   "text_suggests": "Services",
+   "confidence": 0.904
+  },
+  {
+   "ocid": "ocds-9t57fa-181701",
+   "day": "2026-12-09",
+   "title": "APPOINTMENT OF A SERVICE PROVIDER FOR THE INSTALLATION, SERVICING AND REPAIR OF AIR CONDITIONERS FOR A PERIOD OF FIVE (5 YEARS)",
+   "buyer": "South African National Parks",
+   "buyer_chose": "Works (construction)",
+   "text_suggests": "Services",
+   "confidence": 0.866
+  },
+  {
+   "ocid": "ocds-9t57fa-181793",
+   "day": "2026-12-09",
+   "title": "RFQ NO : RFQ BOCMA 59/2026\r REQUEST FOR QUOTATION: SUPPLY AND DELIVERY OF WILDCARD SSL CERTIFICATE FOR THE DOMAIN) ",
+   "buyer": "Breede-Gouritz Catchment Management Agency",
+   "buyer_chose": "Services",
+   "text_suggests": "Goods",
+   "confidence": 0.863
+  },
+  {
+   "ocid": "ocds-9t57fa-181693",
+   "day": "2026-12-08",
+   "title": "Request for Proposals (RFP)\r Re-issue of an RFP for the appointment of a service\r provider to upgrade the HVAC system, replace the\r Building Management Syste...",
+   "buyer": "Council for Scientific and Industrial Research (CSIR)",
+   "buyer_chose": "Works (construction)",
+   "text_suggests": "Services",
+   "confidence": 0.835
+  },
+  {
+   "ocid": "ocds-9t57fa-181597",
+   "day": "2026-12-08",
+   "title": "FOSPHB-RFP-28-26/27 REQUEST FOR PROPOSAL FOR PROVISION OF GENERAL PLANT CLEANING AT FOSKOR MINING DIVISION (PHALABORWA) FOR A PERIOD OF 3 YEARS",
+   "buyer": "Industrial Development Corporation of South Africa Limited",
+   "buyer_chose": "Goods",
+   "text_suggests": "Services",
+   "confidence": 0.833
+  }
+ ]
+}
