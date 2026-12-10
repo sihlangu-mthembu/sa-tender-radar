@@ -84,6 +84,7 @@ jobs:
         with: { role-to-assume: "${{ env.ROLE_ARN }}", aws-region: "${{ env.AWS_REGION }}" }
       - name: Read the test-set documents inside AWS (GitHub's runners cannot reach eTenders)
         if: steps.passages.outputs.cache-hit != 'true'
+        continue-on-error: true  # eTenders outages must not stop the listings test below
         env: { AWS_MAX_ATTEMPTS: "1" }  # never invoke the reader twice
         run: |
           mkdir -p results/aws build
@@ -98,16 +99,22 @@ jobs:
       # Fresh credentials for the scoring run: one OIDC session lasts an hour.
       - uses: aws-actions/configure-aws-credentials@v4
         with: { role-to-assume: "${{ env.ROLE_ARN }}", aws-region: "${{ env.AWS_REGION }}" }
-      - name: Benchmark on the saved test set (same tenders, passages and questions as the Gemini/pgvector run)
+      - name: Listings test (DynamoDB; answers checked by code). Also loads the index the Lambda answers from.
         run: |
           mkdir -p results/aws
+          set -o pipefail
+          python bedrock/eval_listings.py 7 30 10 2>&1 | tee results/aws/bedrock_listings.log
+      - name: Document benchmark (same tenders, passages and questions as the Gemini/pgvector run)
+        if: always() && hashFiles('build/passages.json') != ''
+        env: { VECTOR_INDEX: tender-docs-benchmark }
+        run: |
           set -o pipefail
           python bedrock/eval_bedrock.py 2026-11-30 2026-12-04 45 2>&1 | tee results/aws/bedrock.log
       - name: Smoke-test the deployed Lambda
         if: always()
         run: |
           aws lambda invoke --function-name tender-radar-ask --cli-binary-format raw-in-base64-out \
-            --payload '{"question": "Which tenders require a compulsory briefing session, and when is it?"}' results/aws/lambda_smoke.json
+            --payload '{"question": "Which recent tenders are for security services, and when do they close?"}' results/aws/lambda_smoke.json
           python -c "import json;r=json.load(open('results/aws/lambda_smoke.json'));print(json.dumps(json.loads(r['body']),indent=1)[:2000])"
       - uses: actions/upload-artifact@v4
         if: always()
