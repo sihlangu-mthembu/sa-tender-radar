@@ -23,6 +23,7 @@ jobs:
       ml_bucket: ${{ steps.out.outputs.ml_bucket }}
       sagemaker_role: ${{ steps.out.outputs.sagemaker_role }}
       guardrail_id: ${{ steps.out.outputs.guardrail_id }}
+      kb_role: ${{ steps.out.outputs.kb_role }}
       guardrail_version: ${{ steps.out.outputs.guardrail_version }}
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +64,7 @@ jobs:
           echo "ml_bucket=$(terraform output -raw ml_bucket)" >> "$GITHUB_OUTPUT"
           echo "sagemaker_role=$(terraform output -raw sagemaker_role_arn)" >> "$GITHUB_OUTPUT"
           echo "guardrail_id=$(terraform output -raw guardrail_id)" >> "$GITHUB_OUTPUT"
+          echo "kb_role=$(terraform output -raw kb_role_arn)" >> "$GITHUB_OUTPUT"
           echo "guardrail_version=$(terraform output -raw guardrail_version)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -111,6 +113,11 @@ jobs:
           mkdir -p results/aws
           set -o pipefail
           python bedrock/eval_listings.py 7 30 10 2>&1 | tee results/aws/bedrock_listings.log
+      - name: Managed Bedrock Knowledge Base on the same listings and questions
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python bedrock/eval_kb.py "${{ needs.terraform.outputs.ml_bucket }}" "${{ needs.terraform.outputs.kb_role }}" 2>&1 | tail -80 | tee results/aws/bedrock_kb.log
       - name: Document benchmark (same tenders, passages and questions as the Gemini/pgvector run)
         if: always() && hashFiles('build/passages.json') != ''
         env: { VECTOR_INDEX: tender-docs-benchmark }

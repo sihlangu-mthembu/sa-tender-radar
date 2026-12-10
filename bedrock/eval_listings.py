@@ -28,6 +28,7 @@ import boto3
 sys.path.insert(0, "bedrock")
 from tenderqa_bedrock import vectors  # noqa: E402
 from tenderqa_bedrock.agent import MODEL_ID, ask  # noqa: E402
+from eval_listings_checks import buyer_in, date_in  # noqa: E402,F401
 
 LOOKBACK = int(sys.argv[1]) if len(sys.argv) > 1 else 7
 N_ANS = int(sys.argv[2]) if len(sys.argv) > 2 else 30
@@ -70,27 +71,6 @@ print(f"{len(items)} listings saved, {len(recent)} published since {since}, {loa
 def iso_day(v):
     m = re.match(r"(\d{4}-\d{2}-\d{2})", v)
     return m.group(1) if m else ""
-
-
-def date_in(answer, day):
-    """True if the answer states `day` in any common written form."""
-    d = date.fromisoformat(day)
-    forms = {day, d.strftime("%d %B %Y"), f"{d.day} {d:%B %Y}", d.strftime("%B %d, %Y"), f"{d:%B} {d.day}, {d.year}",
-             d.strftime("%d/%m/%Y"), f"{d.day} {d:%b} {d.year}", d.strftime("%d %b %Y")}
-    a = answer.lower()
-    return any(f.lower() in a for f in forms)
-
-
-def norm(t):
-    return re.sub(r"[^a-z0-9 ]", " ", t.lower()).split()
-
-
-def buyer_in(answer, buyer):
-    """True if most of the buyer's distinctive words appear in the answer."""
-    stop = {"of", "the", "and", "for", "department", "municipality", "local", "district", "sa", "south", "africa"}
-    words = [w for w in norm(buyer) if w not in stop and len(w) > 2] or norm(buyer)
-    got = set(norm(answer))
-    return sum(w in got for w in words) / len(words) >= 0.6
 
 
 # unique, unambiguous facts only: one tender per title and per reference in the index

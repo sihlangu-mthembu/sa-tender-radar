@@ -220,6 +220,30 @@ resource "aws_bedrock_guardrail_version" "qa" {
   lifecycle { replace_triggered_by = [aws_bedrock_guardrail.qa] }
 }
 
+# ---------- managed Bedrock Knowledge Base, compared with the hand-built retrieval ----------
+resource "aws_iam_role" "kb" {
+  name = "tender-radar-kb"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{ Effect = "Allow", Principal = { Service = "bedrock.amazonaws.com" }, Action = "sts:AssumeRole",
+    Condition = { StringEquals = { "aws:SourceAccount" = data.aws_caller_identity.me.account_id } } }]
+  })
+}
+
+resource "aws_iam_role_policy" "kb" {
+  name = "tender-radar-kb"
+  role = aws_iam_role.kb.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Effect = "Allow", Action = ["bedrock:InvokeModel"], Resource = "arn:aws:bedrock:${var.region}::foundation-model/${var.embed_model_id}" },
+      { Effect = "Allow", Action = ["s3:GetObject", "s3:ListBucket"], Resource = [aws_s3_bucket.ml.arn, "${aws_s3_bucket.ml.arn}/kb/*"] },
+      { Effect = "Allow", Action = ["s3vectors:PutVectors", "s3vectors:GetVectors", "s3vectors:QueryVectors", "s3vectors:DeleteVectors",
+      "s3vectors:GetIndex"], Resource = "*" },
+    ]
+  })
+}
+
 # IAM-signed callers only: a public URL would let anyone spend Bedrock credits.
 resource "aws_lambda_function_url" "ask" {
   function_name      = aws_lambda_function.ask.function_name

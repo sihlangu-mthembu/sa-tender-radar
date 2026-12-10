@@ -21,3 +21,4 @@ output "model_package_group" {
 
 output "guardrail_id" { value = aws_bedrock_guardrail.qa.guardrail_id }
 output "guardrail_version" { value = aws_bedrock_guardrail_version.qa.version }
+output "kb_role_arn" { value = aws_iam_role.kb.arn }
