@@ -82,7 +82,7 @@ TRAIN_TYPES = ["ml.m5.large", "ml.m5.xlarge", "ml.m4.xlarge", "ml.c5.xlarge", "m
 PROC_TYPES = ["ml.t3.medium", "ml.t3.large", "ml.m5.large", "ml.m5.xlarge", "ml.c5.xlarge", "ml.m4.xlarge"]
 TRAIN_INSTANCE, TRAIN_NO_QUOTA = pick_instance("training", TRAIN_TYPES)
 PROC_INSTANCE, PROC_NO_QUOTA = pick_instance("processing", PROC_TYPES)
-if not TRAIN_INSTANCE or not PROC_INSTANCE:
+if not PROC_INSTANCE:
     os.makedirs("results", exist_ok=True)
     json.dump({"run_id": RUN_ID, "pipeline_status": "NotStarted",
                "reason": "No SageMaker instance quota in this account for the candidate types",
@@ -95,15 +95,30 @@ session = PipelineSession(boto_session=boto3.Session(region_name=REGION), defaul
 run_uri = ParameterString(name="RunUri")
 data = lambda name: Join(on="/", values=[run_uri, "data", name])  # noqa: E731
 
-est = SKLearn(entry_point="train.py", source_dir=CODE, framework_version=SK, py_version="py3", role=ROLE,
-              instance_type=TRAIN_INSTANCE, instance_count=1, sagemaker_session=session,
-              output_path=f"s3://{BUCKET}/models", hyperparameters={"c": 4.0}, max_run=1800)
-step_train = TrainingStep(name="Train", step_args=est.fit({"train": TrainingInput(data("train"), content_type="text/csv")}))
-
 proc = SKLearnProcessor(framework_version=SK, role=ROLE, instance_type=PROC_INSTANCE, instance_count=1,
                         sagemaker_session=session, max_runtime_in_seconds=1200)
+if TRAIN_INSTANCE:
+    est = SKLearn(entry_point="train.py", source_dir=CODE, framework_version=SK, py_version="py3", role=ROLE,
+                  instance_type=TRAIN_INSTANCE, instance_count=1, sagemaker_session=session,
+                  output_path=f"s3://{BUCKET}/models", hyperparameters={"c": 4.0}, max_run=1800)
+    step_train = TrainingStep(name="Train", step_args=est.fit({"train": TrainingInput(data("train"), content_type="text/csv")}))
+    model_uri = step_train.properties.ModelArtifacts.S3ModelArtifacts
+    TRAINED_IN = f"training job ({TRAIN_INSTANCE})"
+else:
+    # No training-instance quota: train in a processing job (same code), output in the training-job layout.
+    tproc = SKLearnProcessor(framework_version=SK, role=ROLE, instance_type=PROC_INSTANCE, instance_count=1,
+                             sagemaker_session=session, max_runtime_in_seconds=1800, env={"C": "4.0"})
+    step_train = ProcessingStep(
+        name="Train",
+        step_args=tproc.run(code=os.path.join(CODE, "train_in_processing.py"),
+                            inputs=[ProcessingInput(data("train"), "/opt/ml/processing/train"),
+                                    ProcessingInput(os.path.join(CODE, "train.py"), "/opt/ml/processing/lib")],
+                            outputs=[ProcessingOutput(output_name="model", source="/opt/ml/processing/model_out",
+                                                      destination=Join(on="/", values=[run_uri, "model"]))]))
+    model_uri = Join(on="/", values=[run_uri, "model", "model.tar.gz"])
+    TRAINED_IN = f"processing job ({PROC_INSTANCE}); no training-instance quota"
+
 report = PropertyFile(name="Evaluation", output_name="evaluation", path="evaluation.json")
-model_uri = step_train.properties.ModelArtifacts.S3ModelArtifacts
 step_eval = ProcessingStep(
     name="Evaluate",
     step_args=proc.run(code=os.path.join(CODE, "evaluate.py"),
@@ -112,7 +127,7 @@ step_eval = ProcessingStep(
                                ProcessingInput(data("test"), "/opt/ml/processing/test")],
                        outputs=[ProcessingOutput(output_name="evaluation", source="/opt/ml/processing/evaluation",
                                                  destination=Join(on="/", values=[run_uri, "evaluation"]))]),
-    property_files=[report])
+    property_files=[report], depends_on=[step_train])
 
 metrics = ModelMetrics(model_statistics=MetricsSource(
     s3_uri=Join(on="/", values=[run_uri, "evaluation", "evaluation.json"]), content_type="application/json"))
@@ -177,7 +192,7 @@ if __name__ == "__main__":
            "registered_model": {"arn": pkgs[0]["ModelPackageArn"], "status": pkgs[0]["ModelApprovalStatus"]} if pkgs else None,
            "flagged_tenders": flags["flagged"] if flags else None, "quality_bar": {"min_macro_f1": MIN_MACRO_F1,
                                                                                     "must_beat_majority_baseline": True},
-           "instances": {"training": TRAIN_INSTANCE, "processing": PROC_INSTANCE,
+           "trained_in": TRAINED_IN, "instances": {"training": TRAIN_INSTANCE, "processing": PROC_INSTANCE,
                          "no_quota": {"training": TRAIN_NO_QUOTA, "processing": PROC_NO_QUOTA}}, "region": REGION}
     os.makedirs("results", exist_ok=True)
     json.dump(out, open("results/sagemaker.json", "w"), indent=1, default=str)
