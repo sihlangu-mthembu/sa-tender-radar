@@ -101,7 +101,7 @@ resource "aws_iam_role_policy" "ask" {
     Statement = [
       { Effect = "Allow", Action = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], Resource = "*" },
       { Effect = "Allow", Action = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse",
-      "bedrock:ConverseStream"], Resource = "*" },
+      "bedrock:ConverseStream", "bedrock:ApplyGuardrail"], Resource = "*" },
       { Effect = "Allow", Action = ["s3vectors:QueryVectors", "s3vectors:GetVectors"], Resource = "*" },
       { Effect = "Allow", Action = ["dynamodb:GetItem", "dynamodb:Query", "dynamodb:Scan"], Resource = local.tenders_arn },
     ]
@@ -133,8 +133,10 @@ resource "aws_lambda_function" "ask" {
     variables = {
       VECTOR_BUCKET  = local.vector_store
       VECTOR_INDEX   = var.vector_index
-      MODEL_ID       = var.model_id
-      EMBED_MODEL_ID = var.embed_model_id
+      MODEL_ID          = var.model_id
+      EMBED_MODEL_ID    = var.embed_model_id
+      GUARDRAIL_ID      = aws_bedrock_guardrail.qa.guardrail_id
+      GUARDRAIL_VERSION = aws_bedrock_guardrail_version.qa.version
       TENDERS_TABLE  = var.tenders_table
       TENDERS_REGION = var.tenders_region
     }
@@ -185,6 +187,37 @@ resource "aws_lambda_function" "prep" {
   timeout          = 900
   memory_size      = 2048
   depends_on       = [aws_cloudwatch_log_group.prep]
+}
+
+# Prompt attacks blocked on the way in; contact emails and phone numbers masked on the way out.
+resource "aws_bedrock_guardrail" "qa" {
+  name                      = "tender-radar-qa"
+  description               = "Tender Q&A agent: block prompt attacks, mask emails and phone numbers"
+  blocked_input_messaging   = "I can only answer questions about tenders."
+  blocked_outputs_messaging = "I can't share that."
+  content_policy_config {
+    filters_config {
+      type            = "PROMPT_ATTACK"
+      input_strength  = "HIGH"
+      output_strength = "NONE"
+    }
+  }
+  sensitive_information_policy_config {
+    pii_entities_config {
+      type   = "EMAIL"
+      action = "ANONYMIZE"
+    }
+    pii_entities_config {
+      type   = "PHONE"
+      action = "ANONYMIZE"
+    }
+  }
+}
+
+resource "aws_bedrock_guardrail_version" "qa" {
+  guardrail_arn = aws_bedrock_guardrail.qa.guardrail_arn
+  description   = "Deployed by Terraform"
+  lifecycle { replace_triggered_by = [aws_bedrock_guardrail.qa] }
 }
 
 # IAM-signed callers only: a public URL would let anyone spend Bedrock credits.

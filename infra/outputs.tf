@@ -18,3 +18,6 @@ output "vector_bucket" {
 output "model_package_group" {
   value = aws_sagemaker_model_package_group.category.model_package_group_name
 }
+
+output "guardrail_id" { value = aws_bedrock_guardrail.qa.guardrail_id }
+output "guardrail_version" { value = aws_bedrock_guardrail_version.qa.version }

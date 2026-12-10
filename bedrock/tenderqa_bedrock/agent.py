@@ -135,8 +135,12 @@ def ask(question: str, ocid: str = "") -> dict:
         return "\n".join(f"- {i.get('day','')}: {i.get('title','')} ({i.get('procurement_category','')}, closes {i.get('closing_date','')})"
                          for i in items)
 
-    agent = Agent(model=BedrockModel(model_id=MODEL_ID, region_name=vectors.REGION, boto_client_config=vectors.RETRY,
-                                     temperature=0.1, max_tokens=1000),
+    model_args = dict(model_id=MODEL_ID, region_name=vectors.REGION, boto_client_config=vectors.RETRY,
+                      temperature=0.1, max_tokens=1000)
+    if os.environ.get("GUARDRAIL_ID"):  # Bedrock Guardrails: prompt attacks blocked, emails and phone numbers masked
+        model_args.update(guardrail_id=os.environ["GUARDRAIL_ID"], guardrail_version=os.environ.get("GUARDRAIL_VERSION", "DRAFT"),
+                          guardrail_trace="enabled")
+    agent = Agent(model=BedrockModel(**model_args),
                   system_prompt=SYSTEM, tools=[search_tender_documents, find_by_reference, get_tender, buyer_history], callback_handler=None)
     prompt = question if not ocid else f"{question}\n(The question is about tender {ocid}.)"
     t0 = time.time()
@@ -153,7 +157,7 @@ def ask(question: str, ocid: str = "") -> dict:
         usage = dict(result.metrics.accumulated_usage)
     except Exception:
         pass
-    return {"answer": answer, "refused": refused,
+    return {"answer": answer, "refused": refused, "guardrail_intervened": getattr(result, "stop_reason", "") == "guardrail_intervened",
             "sources": [{k: seen[c].get(k) for k in ("chunk_id", "ocid", "doc", "page", "url")} for c in dict.fromkeys(valid)],
             "invalid_citations": [c for c in cited if c not in seen],
             "grounded": refused or (bool(cited) and len(valid) == len(cited)),

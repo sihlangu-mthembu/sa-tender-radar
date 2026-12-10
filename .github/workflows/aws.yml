@@ -22,6 +22,8 @@ jobs:
     outputs:
       ml_bucket: ${{ steps.out.outputs.ml_bucket }}
       sagemaker_role: ${{ steps.out.outputs.sagemaker_role }}
+      guardrail_id: ${{ steps.out.outputs.guardrail_id }}
+      guardrail_version: ${{ steps.out.outputs.guardrail_version }}
     steps:
       - uses: actions/checkout@v4
       # This job's artifact must hold only what this job writes, or the save job copies stale files over fresh ones.
@@ -60,6 +62,8 @@ jobs:
           terraform output -json > ../results/aws/terraform_outputs.json
           echo "ml_bucket=$(terraform output -raw ml_bucket)" >> "$GITHUB_OUTPUT"
           echo "sagemaker_role=$(terraform output -raw sagemaker_role_arn)" >> "$GITHUB_OUTPUT"
+          echo "guardrail_id=$(terraform output -raw guardrail_id)" >> "$GITHUB_OUTPUT"
+          echo "guardrail_version=$(terraform output -raw guardrail_version)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: terraform, path: results/ }
@@ -100,6 +104,9 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@v4
         with: { role-to-assume: "${{ env.ROLE_ARN }}", aws-region: "${{ env.AWS_REGION }}" }
       - name: Listings test (DynamoDB; answers checked by code). Also loads the index the Lambda answers from.
+        env:
+          GUARDRAIL_ID: ${{ needs.terraform.outputs.guardrail_id }}
+          GUARDRAIL_VERSION: ${{ needs.terraform.outputs.guardrail_version }}
         run: |
           mkdir -p results/aws
           set -o pipefail
