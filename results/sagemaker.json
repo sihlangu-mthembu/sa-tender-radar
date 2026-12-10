@@ -1,0 +1,24 @@
+{
+ "run_id": "20261210T164321",
+ "pipeline_status": "Failed",
+ "steps": [
+  {
+   "step": "Train",
+   "status": "Failed",
+   "reason": "ClientError: Failed to invoke sagemaker:CreateTrainingJob. Error Details: User: arn:aws:sts::024196520992:assumed-role/tender-radar-sagemaker/sagemaker-pipeline-z1y45iora4yv-Train is not authorized to perform: iam:PassRole on resource: arn:aws:iam::024196520992:role/tender-radar-sagemaker because no",
+   "seconds": 1
+  }
+ ],
+ "evaluation": null,
+ "registered_model": null,
+ "flagged_tenders": null,
+ "quality_bar": {
+  "min_macro_f1": 0.5,
+  "must_beat_majority_baseline": true
+ },
+ "instances": {
+  "training": "ml.m5.large",
+  "processing": "ml.t3.medium"
+ },
+ "region": "eu-north-1"
+}

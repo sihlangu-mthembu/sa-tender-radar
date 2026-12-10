@@ -1,0 +1,250 @@
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # aws_lambda_function.ask will be created
+  + resource "aws_lambda_function" "ask" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + function_name                  = "tender-radar-ask"
+      + handler                        = "handler.handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 1024
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "eu-north-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.12"
+      + s3_bucket                      = (known after apply)
+      + s3_key                         = "lambda/ask-161b528d87ec518777898406a1150117cf390285d881dccc8369060736a5ab28.zip"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "FhtSjYfsUYd3iYQGoRUBF885AoXYgdzMg2kGBzalqyg="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "tender-radar"
+        }
+      + timeout                        = 90
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "EMBED_MODEL_ID" = "amazon.titan-embed-text-v2:0"
+              + "MODEL_ID"       = "eu.amazon.nova-lite-v1:0"
+              + "TENDERS_REGION" = "eu-north-1"
+              + "TENDERS_TABLE"  = "tender-radar-tenders"
+              + "VECTOR_BUCKET"  = "tender-radar-vectors-024196520992"
+              + "VECTOR_INDEX"   = "tender-docs"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
+
+  # aws_lambda_function_url.ask will be created
+  + resource "aws_lambda_function_url" "ask" {
+      + authorization_type = "AWS_IAM"
+      + function_arn       = (known after apply)
+      + function_name      = "tender-radar-ask"
+      + function_url       = (known after apply)
+      + id                 = (known after apply)
+      + invoke_mode        = "BUFFERED"
+      + region             = "eu-north-1"
+      + url_id             = (known after apply)
+    }
+
+  # aws_s3_bucket.ml will be created
+  + resource "aws_s3_bucket" "ml" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = "tender-radar-ml-024196520992"
+      + bucket_domain_name          = (known after apply)
+      + bucket_namespace            = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_region               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = true
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = "eu-north-1"
+      + request_payer               = (known after apply)
+      + tags_all                    = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "tender-radar"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # aws_s3_bucket_lifecycle_configuration.ml will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "ml" {
+      + bucket                                 = (known after apply)
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + region                                 = "eu-north-1"
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "expire-old-runs"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + expiration {
+              + days                         = 30
+              + expired_object_delete_marker = false
+            }
+
+          + filter {
+              + prefix = "runs/"
+            }
+        }
+    }
+
+  # aws_s3_bucket_public_access_block.ml will be created
+  + resource "aws_s3_bucket_public_access_block" "ml" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + region                  = "eu-north-1"
+      + restrict_public_buckets = true
+    }
+
+  # aws_s3_object.ask_package will be created
+  + resource "aws_s3_object" "ask_package" {
+      + acl                                   = (known after apply)
+      + arn                                   = (known after apply)
+      + bucket                                = (known after apply)
+      + bucket_key_enabled                    = (known after apply)
+      + checksum_crc32                        = (known after apply)
+      + checksum_crc32c                       = (known after apply)
+      + checksum_crc64nvme                    = (known after apply)
+      + checksum_sha1                         = (known after apply)
+      + checksum_sha256                       = (known after apply)
+      + content_type                          = (known after apply)
+      + etag                                  = (known after apply)
+      + force_destroy                         = false
+      + id                                    = (known after apply)
+      + key                                   = "lambda/ask-161b528d87ec518777898406a1150117cf390285d881dccc8369060736a5ab28.zip"
+      + kms_key_id                            = (known after apply)
+      + object_lock_event_hold                = (known after apply)
+      + object_lock_event_hold_duration_days  = (known after apply)
+      + object_lock_event_hold_duration_years = (known after apply)
+      + object_lock_retain_until_date         = (known after apply)
+      + region                                = "eu-north-1"
+      + server_side_encryption                = (known after apply)
+      + source                                = "../build/ask.zip"
+      + storage_class                         = (known after apply)
+      + tags_all                              = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "tender-radar"
+        }
+      + version_id                            = (known after apply)
+    }
+
+  # aws_sagemaker_model_package_group.category will be created
+  + resource "aws_sagemaker_model_package_group" "category" {
+      + arn                             = (known after apply)
+      + id                              = (known after apply)
+      + model_package_group_description = "Predicts a tender's eTenders category from its text; registered only if it passes the evaluation gate"
+      + model_package_group_name        = "tender-radar-category"
+      + region                          = "eu-north-1"
+      + tags_all                        = {
+          + "ManagedBy" = "terraform"
+          + "Project"   = "tender-radar"
+        }
+    }
+
+Plan: 13 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + ask_url             = (known after apply)
+  + ml_bucket           = (known after apply)
+  + model_package_group = "tender-radar-category"
+  + sagemaker_role_arn  = (known after apply)
+  + vector_bucket       = "tender-radar-vectors-024196520992"
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "tfplan"
+aws_sagemaker_model_package_group.category: Creating...
+aws_iam_role.sagemaker: Creating...
+aws_iam_role.ask: Creating...
+aws_cloudwatch_log_group.ask: Creating...
+aws_s3_bucket.ml: Creating...
+aws_budgets_budget.monthly: Creating...
+aws_iam_role.ask: Creation complete after 1s [id=tender-radar-ask-lambda]
+aws_iam_role_policy.ask: Creating...
+aws_iam_role.sagemaker: Creation complete after 1s [id=tender-radar-sagemaker]
+aws_iam_role_policy.ask: Creation complete after 0s [id=tender-radar-ask-lambda:tender-radar-ask]
+aws_cloudwatch_log_group.ask: Creation complete after 2s [id=/aws/lambda/tender-radar-ask]
+aws_sagemaker_model_package_group.category: Creation complete after 2s [id=tender-radar-category]
+aws_s3_bucket.ml: Creation complete after 4s [id=tender-radar-ml-024196520992]
+aws_s3_bucket_public_access_block.ml: Creating...
+aws_iam_role_policy.sagemaker: Creating...
+aws_s3_bucket_lifecycle_configuration.ml: Creating...
+aws_s3_object.ask_package: Creating...
+aws_iam_role_policy.sagemaker: Creation complete after 1s [id=tender-radar-sagemaker:tender-radar-sagemaker]
+aws_s3_bucket_public_access_block.ml: Creation complete after 1s [id=tender-radar-ml-024196520992]
+aws_s3_object.ask_package: Creation complete after 4s [id=tender-radar-ml-024196520992/lambda/ask-161b528d87ec518777898406a1150117cf390285d881dccc8369060736a5ab28.zip]
+aws_lambda_function.ask: Creating...
+aws_budgets_budget.monthly: Creation complete after 8s [id=024196520992:tender-radar-monthly]
+aws_s3_bucket_lifecycle_configuration.ml: Still creating... [10s elapsed]
+aws_lambda_function.ask: Creation complete after 9s [id=tender-radar-ask]
+aws_lambda_function_url.ask: Creating...
+aws_lambda_function_url.ask: Creation complete after 1s [id=tender-radar-ask]
+aws_s3_bucket_lifecycle_configuration.ml: Still creating... [20s elapsed]
+aws_s3_bucket_lifecycle_configuration.ml: Still creating... [30s elapsed]
+aws_s3_bucket_lifecycle_configuration.ml: Still creating... [40s elapsed]
+aws_s3_bucket_lifecycle_configuration.ml: Still creating... [50s elapsed]
+aws_s3_bucket_lifecycle_configuration.ml: Still creating... [1m0s elapsed]
+aws_s3_bucket_lifecycle_configuration.ml: Still creating... [1m10s elapsed]
+aws_s3_bucket_lifecycle_configuration.ml: Creation complete after 1m13s [id=tender-radar-ml-024196520992]
+
+Apply complete! Resources: 13 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+ask_url = "https://ikrxlelompw7lsjcfiodb7pbv40btigm.lambda-url.eu-north-1.on.aws/"
+ml_bucket = "tender-radar-ml-024196520992"
+model_package_group = "tender-radar-category"
+sagemaker_role_arn = "arn:aws:iam::024196520992:role/tender-radar-sagemaker"
+vector_bucket = "tender-radar-vectors-024196520992"

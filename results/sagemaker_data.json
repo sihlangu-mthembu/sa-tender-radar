@@ -1,0 +1,19 @@
+{
+ "tenders": 798,
+ "usable_text": 798,
+ "labelled": 774,
+ "classes": 4,
+ "class_counts": {
+  "Services": 541,
+  "Goods": 109,
+  "Works (construction)": 92,
+  "Consultancy / Professional services": 32
+ },
+ "dropped_rare_classes": [],
+ "train": 627,
+ "test": 147,
+ "split_day": "2026-12-08",
+ "first_day": "2026-11-28",
+ "last_day": "2026-12-10",
+ "score": 408
+}

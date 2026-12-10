@@ -1,0 +1,27 @@
+{
+  "ask_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "https://ikrxlelompw7lsjcfiodb7pbv40btigm.lambda-url.eu-north-1.on.aws/"
+  },
+  "ml_bucket": {
+    "sensitive": false,
+    "type": "string",
+    "value": "tender-radar-ml-024196520992"
+  },
+  "model_package_group": {
+    "sensitive": false,
+    "type": "string",
+    "value": "tender-radar-category"
+  },
+  "sagemaker_role_arn": {
+    "sensitive": false,
+    "type": "string",
+    "value": "arn:aws:iam::024196520992:role/tender-radar-sagemaker"
+  },
+  "vector_bucket": {
+    "sensitive": false,
+    "type": "string",
+    "value": "tender-radar-vectors-024196520992"
+  }
+}
