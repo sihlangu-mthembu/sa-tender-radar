@@ -11,7 +11,7 @@
 set -euo pipefail
 REPO="sihlangu-mthembu/sa-tender-radar"
 REPO_WITH_IDS="sihlangu-mthembu@214540732/sa-tender-radar@1465433868"
-REGION="eu-central-1"   # Bedrock (Titan embeddings, Nova), S3 Vectors and SageMaker
+REGION="eu-north-1"     # the only region this AWS organisation allows for S3, S3 Vectors and SageMaker
 ROLE=tender-radar-aws-github
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 PROVIDER="arn:aws:iam::$ACCOUNT:oidc-provider/token.actions.githubusercontent.com"

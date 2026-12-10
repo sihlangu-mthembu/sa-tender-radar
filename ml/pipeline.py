@@ -31,7 +31,7 @@ from sagemaker.workflow.properties import PropertyFile
 from sagemaker.workflow.steps import ProcessingStep, TrainingStep
 
 BUCKET, ROLE, RUN_ID = sys.argv[1], sys.argv[2], sys.argv[3]
-REGION = os.environ.get("AWS_REGION", "eu-central-1")
+REGION = os.environ.get("AWS_REGION", "eu-north-1")
 GROUP = os.environ.get("MODEL_PACKAGE_GROUP", "tender-radar-category")
 MIN_MACRO_F1 = float(os.environ.get("MIN_MACRO_F1", "0.5"))
 SK = "1.2-1"

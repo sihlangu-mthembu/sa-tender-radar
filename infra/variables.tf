@@ -1,7 +1,7 @@
 variable "region" {
   description = "Region for Bedrock, S3 Vectors and SageMaker"
   type        = string
-  default     = "eu-central-1"
+  default     = "eu-north-1"
 }
 
 variable "tenders_region" {

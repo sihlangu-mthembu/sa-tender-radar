@@ -11,7 +11,7 @@ from functools import lru_cache
 
 import boto3
 
-REGION = os.environ.get("AWS_REGION", "eu-central-1")
+REGION = os.environ.get("AWS_REGION", "eu-north-1")
 EMBED_MODEL = os.environ.get("EMBED_MODEL_ID", "amazon.titan-embed-text-v2:0")
 DIM = int(os.environ.get("EMBED_DIM", "1024"))
 K = int(os.environ.get("QA_K", "6"))
