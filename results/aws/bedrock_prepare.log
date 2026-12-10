@@ -3,4 +3,4 @@
     "FunctionError": "Unhandled",
     "ExecutedVersion": "$LATEST"
 }
-{"errorType":"Sandbox.Timedout","errorMessage":"RequestId: 072791ba-c33a-4c13-a94e-405500ada1fa Error: Task timed out after 900.00 seconds"}
+{"errorMessage": "No TLS setting reaches the eTenders API from here; see the log", "errorType": "RuntimeError", "requestId": "f2262b8b-6cfd-4c34-b97a-e6ad592d8bc2", "stackTrace": ["  File \"/var/task/prep_handler.py\", line 96, in handler\n    raise RuntimeError(\"No TLS setting reaches the eTenders API from here; see the log\")\n"]}
