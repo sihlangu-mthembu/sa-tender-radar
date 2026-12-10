@@ -89,6 +89,29 @@ def ask(question: str, ocid: str = "") -> dict:
         return "\n".join(f"{k}: {items[0][k]}" for k in keep if k in items[0])
 
     @tool
+    def find_by_reference(reference: str) -> str:
+        """Exact lookup of a tender by its bid/reference number (e.g. RFQ-123/2026). Use this for any question that
+        quotes a reference number: the passage search does not match codes reliably.
+
+        Args:
+            reference: the reference number as the user wrote it
+        """
+        calls.append({"tool": "find_by_reference", "reference": reference})
+        want = re.sub(r"\s+", "", reference).lower()
+        items = [i for i in _scan("reference", reference.strip(), limit=10)
+                 if re.sub(r"\s+", "", str(i.get("reference", ""))).lower() == want]
+        if not items:
+            return "No saved tender has that reference."
+        out = []
+        for i in items[:3]:
+            cid = f"{i.get('ocid', '')}:0"
+            seen.setdefault(cid, {"chunk_id": cid, "ocid": i.get("ocid", ""), "doc": "eTenders listing", "page": 0,
+                                  "url": i.get("source_url", "")})
+            out.append(f"[{cid}] Tender: {i.get('title', '')} | Ref: {i.get('reference', '')} | Buyer: {i.get('buyer', '')} | "
+                       f"Closing date: {i.get('closing_date', '')}")
+        return "\n".join(out)
+
+    @tool
     def buyer_history(buyer: str) -> str:
         """Tenders a buyer published recently (title, category, closing date).
 
@@ -104,7 +127,7 @@ def ask(question: str, ocid: str = "") -> dict:
 
     agent = Agent(model=BedrockModel(model_id=MODEL_ID, region_name=vectors.REGION, boto_client_config=vectors.RETRY,
                                      temperature=0.1, max_tokens=1000),
-                  system_prompt=SYSTEM, tools=[search_tender_documents, get_tender, buyer_history], callback_handler=None)
+                  system_prompt=SYSTEM, tools=[search_tender_documents, find_by_reference, get_tender, buyer_history], callback_handler=None)
     prompt = question if not ocid else f"{question}\n(The question is about tender {ocid}.)"
     t0 = time.time()
     result = agent(prompt)

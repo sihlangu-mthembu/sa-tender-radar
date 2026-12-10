@@ -19,7 +19,10 @@ REGION = os.environ.get("AWS_REGION", "eu-north-1")
 EMBED_MODEL = os.environ.get("EMBED_MODEL_ID", "amazon.titan-embed-text-v2:0")
 DIM = int(os.environ.get("EMBED_DIM", "1024"))
 K = int(os.environ.get("QA_K", "6"))
-MAX_DISTANCE = float(os.environ.get("QA_MAX_DISTANCE", "0.75"))  # cosine distance; above this a passage is "not relevant"
+# Cosine distance above which a passage is dropped as "not relevant". Set from the listings test (10 Dec 2026):
+# right tenders reached 0.63 and the nearest passage to a made-up question was 0.40, so distance alone cannot
+# separate them; the cut-off is loose and refusing is left to the model, checked by the citation rule.
+MAX_DISTANCE = float(os.environ.get("QA_MAX_DISTANCE", "0.9"))
 
 
 def bucket():
