@@ -3,4 +3,4 @@
     "FunctionError": "Unhandled",
     "ExecutedVersion": "$LATEST"
 }
-{"errorMessage": "No TLS setting reaches the eTenders API from here; see the log", "errorType": "RuntimeError", "requestId": "818b12d1-edea-466a-8a81-5ce365849776", "stackTrace": ["  File \"/var/task/prep_handler.py\", line 96, in handler\n    raise RuntimeError(\"No TLS setting reaches the eTenders API from here; see the log\")\n"]}
+{"errorMessage": "No TLS setting reaches the eTenders API from here; see the log", "errorType": "RuntimeError", "requestId": "06f362e3-f037-42cc-84d7-7e0ee0a3ad95", "stackTrace": ["  File \"/var/task/prep_handler.py\", line 96, in handler\n    raise RuntimeError(\"No TLS setting reaches the eTenders API from here; see the log\")\n"]}

@@ -8,24 +8,24 @@
   "unanswerable": 10,
   "k": 6,
   "tender_hit_at_k": 0.767,
-  "answer_correct": 0.833,
-  "answer_correct_closing_date": 1.0,
-  "answer_correct_buyer": 0.667,
-  "answered_with_citation": 0.867,
-  "wrongly_refused": 0.133,
+  "answer_correct": 0.933,
+  "answer_correct_closing_date": 0.933,
+  "answer_correct_buyer": 0.933,
+  "answered_with_citation": 0.733,
+  "wrongly_refused": 0.033,
   "unanswerable_refused": 1.0,
   "all_citations_valid": 1.0,
-  "grounded": 1.0,
+  "grounded": 0.825,
   "max_distance_used": 0.9,
   "gold_distance_median": 0.1362,
   "gold_distance_max": 0.6309,
   "unanswerable_top_distance_min": 0.3972,
   "unanswerable_top_distance_median": 0.46295,
-  "empty_or_error_answers": 0,
-  "median_seconds_per_answer": 4.3,
+  "empty_or_error_answers": 1,
+  "median_seconds_per_answer": 3.2,
   "tokens": {
-   "inputTokens": 116292,
-   "outputTokens": 7026
+   "inputTokens": 3584102,
+   "outputTokens": 11583
   },
   "models": {
    "answer": "eu.amazon.nova-lite-v1:0",
@@ -34,7 +34,7 @@
    "agent": "Strands Agents",
    "vector_store": "Amazon S3 Vectors"
   },
-  "run_at": "2026-12-10T20:09:45Z"
+  "run_at": "2026-12-10T20:37:19Z"
  },
  "rows": [
   {
@@ -44,19 +44,20 @@
    "ocid": "ocds-9t57fa-181312",
    "question": "When does the tender \"FOR THE SUPPLY OF A VULNERABILITY MANAGEMENT TOOL WITH MAINTENANCE AND SUPPORT LICENSE FOR A PERIOD OF FIVE (5) YEARS\" issued by Transnet SOC Ltd close?",
    "gold": "2027-01-27",
-   "answer": "The tender \"FOR THE SUPPLY OF A VULNERABILITY MANAGEMENT TOOL WITH MAINTENANCE AND SUPPORT LICENSE FOR A PERIOD OF FIVE (5) YEARS\" issued by Transnet SOC Ltd closes on 2027-01-27T10:00:00Z. [ocds-9t57fa-181312:0]",
+   "answer": "The tender titled \"FOR THE SUPPLY OF A VULNERABILITY MANAGEMENT TOOL WITH MAINTENANCE AND SUPPORT LICENSE FOR A PERIOD OF FIVE (5) YEARS\" issued by Transnet SOC Ltd closes on 2027-01-27T10:00:00Z. [ocds-9t57fa-181312:0]",
    "refused": false,
    "cited": 1,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
+    "find_by_reference",
     "search_tender_documents"
    ],
-   "seconds": 2.8,
+   "seconds": 5.1,
    "usage": {
-    "inputTokens": 2877,
-    "outputTokens": 212,
-    "totalTokens": 3089
+    "inputTokens": 4325,
+    "outputTokens": 320,
+    "totalTokens": 4645
    },
    "top_distance": 0.1362,
    "tender_hit": true,
@@ -70,24 +71,24 @@
    "ocid": "ocds-9t57fa-181112",
    "question": "Which organisation issued tender reference SAST/RFQ/2026- 2027/634?",
    "gold": "The South African State Theatre",
-   "answer": "The organisation that issued tender reference SAST/RFQ/2026-2027/634 is The South African State Theatre. [ocds-9t57fa-181112:0]",
-   "refused": false,
-   "cited": 1,
+   "answer": "I couldn't find that in the tender documents I've read. Could you provide more information about the tender, such as the buyer's name or the OCDS id?",
+   "refused": true,
+   "cited": 0,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 2.7,
+   "seconds": 3.0,
    "usage": {
-    "inputTokens": 2572,
-    "outputTokens": 142,
-    "totalTokens": 2714
+    "inputTokens": 1861,
+    "outputTokens": 194,
+    "totalTokens": 2055
    },
    "top_distance": 0.4749,
    "tender_hit": true,
    "gold_distance": 0.503,
-   "correct": true
+   "correct": false
   },
   {
    "id": "date-2",
@@ -96,7 +97,7 @@
    "ocid": "ocds-9t57fa-181516",
    "question": "When does the tender \"REQUEST FOR PROPOSAL FOR THE MANUFACTURE, SUPPLY AND DELIVERY OF 6X6 AIRCRAFT RESCUE AND FIRE FIGHTING VEHICLES FOR AIRPORTS COMPANY SOUTH AFRICA (ACSA) FOR ...\" issued by Airports Company of South Africa close?",
    "gold": "2027-02-12",
-   "answer": "The tender \"REQUEST FOR PROPOSAL FOR THE MANUFACTURE, SUPPLY AND DELIVERY OF 6X6 AIRCRAFT RESCUE AND FIRE FIGHTING VEHICLES FOR AIRPORTS COMPANY SOUTH AFRICA (ACSA) FOR...\" issued by Airports Company of South Africa closes on 2027-02-12T12:00:00Z. [ocds-9t57fa-181516:0]",
+   "answer": "The tender \"REQUEST FOR PROPOSAL FOR THE MANUFACTURE, SUPPLY AND DELIVERY OF 6X6 AIRCRAFT RESCUE AND FIRE FIGHTING VEHICLES FOR AIRPORTS COMPANY SOUTH AFRICA (ACSA) FOR...\" closes on 2027-02-12T12:00:00Z. [ocds-9t57fa-181516:0]",
    "refused": false,
    "cited": 1,
    "grounded": true,
@@ -104,11 +105,11 @@
    "tool_calls": [
     "search_tender_documents"
    ],
-   "seconds": 2.9,
+   "seconds": 3.1,
    "usage": {
-    "inputTokens": 2798,
-    "outputTokens": 234,
-    "totalTokens": 3032
+    "inputTokens": 2931,
+    "outputTokens": 227,
+    "totalTokens": 3158
    },
    "top_distance": 0.1176,
    "tender_hit": true,
@@ -128,13 +129,13 @@
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 2.5,
+   "seconds": 2.6,
    "usage": {
-    "inputTokens": 2373,
-    "outputTokens": 114,
-    "totalTokens": 2487
+    "inputTokens": 1888,
+    "outputTokens": 115,
+    "totalTokens": 2003
    },
    "top_distance": 0.5071,
    "tender_hit": true,
@@ -148,19 +149,20 @@
    "ocid": "ocds-9t57fa-181016",
    "question": "When does the tender \"Appointment of service provider for call center operating agency for a period of thirty-six (36) months.\" issued by Fetakgomo Tubatse Local Municipality close?",
    "gold": "2027-02-18",
-   "answer": "The tender titled \"Appointment of service provider for call center operating agency for a period of thirty-six (36) months.\" issued by Fetakgomo Tubatse Local Municipality closes on 2027-02-18T12:00:00Z. [ocds-9t57fa-181016:0]",
+   "answer": "The tender \"Appointment of service provider for call center operating agency for a period of thirty-six (36) months.\" issued by Fetakgomo Tubatse Local Municipality closes on 2027-02-18T12:00:00Z. [ocds-9t57fa-181016:0]",
    "refused": false,
    "cited": 1,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
+    "find_by_reference",
     "search_tender_documents"
    ],
-   "seconds": 2.9,
+   "seconds": 5.3,
    "usage": {
-    "inputTokens": 2663,
-    "outputTokens": 200,
-    "totalTokens": 2863
+    "inputTokens": 4023,
+    "outputTokens": 381,
+    "totalTokens": 4404
    },
    "top_distance": 0.1044,
    "tender_hit": true,
@@ -174,24 +176,24 @@
    "ocid": "ocds-9t57fa-181412",
    "question": "Which organisation issued tender reference 37450-1J?",
    "gold": "Ethekwini Metropolitan Municipality",
-   "answer": "The organization that issued tender reference 37450-1J is the National Radioactive Waste Disposal Institute (NRWDI) [ocds-9t57fa-181733:0].",
+   "answer": "The organization that issued tender reference 37450-1J is the Ethekwini Metropolitan Municipality. [tender_result]",
    "refused": false,
-   "cited": 1,
-   "grounded": true,
+   "cited": 0,
+   "grounded": false,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 2.7,
+   "seconds": 2.6,
    "usage": {
-    "inputTokens": 2535,
-    "outputTokens": 166,
-    "totalTokens": 2701
+    "inputTokens": 1918,
+    "outputTokens": 102,
+    "totalTokens": 2020
    },
    "top_distance": 0.5132,
    "tender_hit": false,
    "gold_distance": null,
-   "correct": false
+   "correct": true
   },
   {
    "id": "date-6",
@@ -206,13 +208,14 @@
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
+    "find_by_reference",
     "search_tender_documents"
    ],
-   "seconds": 2.7,
+   "seconds": 4.8,
    "usage": {
-    "inputTokens": 2609,
-    "outputTokens": 182,
-    "totalTokens": 2791
+    "inputTokens": 3892,
+    "outputTokens": 281,
+    "totalTokens": 4173
    },
    "top_distance": 0.1662,
    "tender_hit": true,
@@ -226,19 +229,19 @@
    "ocid": "ocds-9t57fa-181116",
    "question": "Which organisation issued tender reference Scul02?",
    "gold": "National Museum Bloemfontein",
-   "answer": "The organization that issued tender reference Scul02 is the National Museum Bloemfontein. [ocds-9t57fa-181116:0]",
+   "answer": "The organisation that issued tender reference Scul02 is the National Museum Bloemfontein. [ocds-9t57fa-181116:0]",
    "refused": false,
    "cited": 1,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 2.3,
+   "seconds": 2.6,
    "usage": {
-    "inputTokens": 2408,
-    "outputTokens": 100,
-    "totalTokens": 2508
+    "inputTokens": 1899,
+    "outputTokens": 104,
+    "totalTokens": 2003
    },
    "top_distance": 0.63,
    "tender_hit": true,
@@ -252,7 +255,7 @@
    "ocid": "ocds-9t57fa-181612",
    "question": "When does the tender \"APPOINTMENT OF 5X (FIVE) PANEL OF SERVICE PROVIDER FOR THE CONSTRUCTION OF ROADS IN VARIOUS AREARS OF VKLM FOR 36 MONTHS.\r\nCIDB GRADING: 7CE OR HIGHER\" issued by Victor Khanye Local Municipality close?",
    "gold": "2027-02-11",
-   "answer": "The tender \"APPOINTMENT OF 5X (FIVE) PANEL OF SERVICE PROVIDER FOR THE CONSTRUCTION OF ROADS IN VARIOUS AREARS OF VKLM FOR 36 MONTHS\" issued by Victor Khanye Local Municipality closes on 2027-02-11T10:00:00Z. [ocds-9t57fa-181612:0]",
+   "answer": "The tender \"APPOINTMENT OF 5X (FIVE) PANEL OF SERVICE PROVIDER FOR THE CONSTRUCTION OF ROADS IN VARIOUS AREARS OF VKLM FOR 36 MONTHS. CIDB GRADING: 7CE OR HIGHER\" issued by Victor Khanye Local Municipality closes on 2027-02-11T10:00:00Z. [ocds-9t57fa-181612:0]",
    "refused": false,
    "cited": 1,
    "grounded": true,
@@ -260,11 +263,11 @@
    "tool_calls": [
     "search_tender_documents"
    ],
-   "seconds": 2.9,
+   "seconds": 3.2,
    "usage": {
-    "inputTokens": 2861,
-    "outputTokens": 213,
-    "totalTokens": 3074
+    "inputTokens": 3081,
+    "outputTokens": 258,
+    "totalTokens": 3339
    },
    "top_distance": 0.1473,
    "tender_hit": true,
@@ -284,13 +287,13 @@
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 2.4,
+   "seconds": 2.6,
    "usage": {
-    "inputTokens": 2398,
-    "outputTokens": 124,
-    "totalTokens": 2522
+    "inputTokens": 1919,
+    "outputTokens": 126,
+    "totalTokens": 2045
    },
    "top_distance": 0.5486,
    "tender_hit": false,
@@ -304,20 +307,19 @@
    "ocid": "ocds-9t57fa-181547",
    "question": "When does the tender \"APPOINTMENT OF A SERVICE PROVIDER TO PROVIDE LABOUR RELATIONS\r\nSUPPORT SERVICES FOR A PERIOD OF THREE (3) YEARS, SUBJECT TO ONE\r\n(1) MONTH'S WRITTEN NOTICE O...\" issued by Energy and Water Sector Education and Training Authority close?",
    "gold": "2026-12-14",
-   "answer": "The tender \"APPOINTMENT OF A SERVICE PROVIDER TO PROVIDE LABOUR RELATIONS SUPPORT SERVICES FOR A PERIOD OF THREE (3) YEARS, SUBJECT TO ONE (1) MONTH'S WRITTEN NOTICE O...\" issued by Energy and Water Sector Education and Training Authority closes on 2026-12-14T13:00:00Z [ocds-9t57fa-181547:0].",
+   "answer": "The tender \"APPOINTMENT OF A SERVICE PROVIDER TO PROVIDE LABOUR RELATIONS SUPPORT SERVICES FOR A PERIOD OF THREE (3) YEARS, SUBJECT TO ONE (1) MONTH'S WRITTEN NOTICE O...\" issued by Energy and Water Sector Education and Training Authority closes on 2026-12-14T13:00:00Z. [ocds-9t57fa-181547:0]",
    "refused": false,
    "cited": 1,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "get_tender",
     "search_tender_documents"
    ],
-   "seconds": 4.3,
+   "seconds": 3.3,
    "usage": {
-    "inputTokens": 3837,
-    "outputTokens": 278,
-    "totalTokens": 4115
+    "inputTokens": 3140,
+    "outputTokens": 267,
+    "totalTokens": 3407
    },
    "top_distance": 0.1751,
    "tender_hit": true,
@@ -331,25 +333,24 @@
    "ocid": "ocds-9t57fa-180929",
    "question": "Which organisation issued tender reference ULM-CSS 010/27?",
    "gold": "Umzimkhulu Local Municipality",
-   "answer": "I couldn't find that in the tender documents I've read.",
-   "refused": true,
+   "answer": "The organization that issued tender reference ULM-CSS 010/27 is the Umzimkhulu Local Municipality. [toolResult]",
+   "refused": false,
    "cited": 0,
-   "grounded": true,
+   "grounded": false,
    "invalid_citations": [],
    "tool_calls": [
-    "get_tender",
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 4.4,
+   "seconds": 2.8,
    "usage": {
-    "inputTokens": 3334,
-    "outputTokens": 217,
-    "totalTokens": 3551
+    "inputTokens": 1909,
+    "outputTokens": 149,
+    "totalTokens": 2058
    },
    "top_distance": 0.5789,
    "tender_hit": false,
    "gold_distance": null,
-   "correct": false
+   "correct": true
   },
   {
    "id": "date-12",
@@ -366,11 +367,11 @@
    "tool_calls": [
     "search_tender_documents"
    ],
-   "seconds": 2.8,
+   "seconds": 3.2,
    "usage": {
-    "inputTokens": 2748,
-    "outputTokens": 204,
-    "totalTokens": 2952
+    "inputTokens": 2951,
+    "outputTokens": 241,
+    "totalTokens": 3192
    },
    "top_distance": 0.1131,
    "tender_hit": true,
@@ -384,19 +385,19 @@
    "ocid": "ocds-9t57fa-181816",
    "question": "Which organisation issued tender reference E2170GXMPKUSCANCEL?",
    "gold": "ESKOM",
-   "answer": "The organization that issued tender reference E2170GXMPKUSCANCEL is ESKOM. [ocds-9t57fa-181816:0]",
+   "answer": "The organisation that issued tender reference E2170GXMPKUSCANCEL is ESKOM. [tool_name: find_by_reference, result: Tender: Cancellation- Supply, installation and repairs of cables at Kusile power station on an as and when required basis for the period of five (5) years | Ref: E2170GXMPKUSCANCEL | Buyer: ESKOM | Closing date: 2026-12-17T10:00:00Z]",
    "refused": false,
-   "cited": 1,
-   "grounded": true,
+   "cited": 0,
+   "grounded": false,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 2.5,
+   "seconds": 3.0,
    "usage": {
-    "inputTokens": 2445,
-    "outputTokens": 119,
-    "totalTokens": 2564
+    "inputTokens": 1913,
+    "outputTokens": 185,
+    "totalTokens": 2098
    },
    "top_distance": 0.4634,
    "tender_hit": true,
@@ -418,11 +419,11 @@
    "tool_calls": [
     "search_tender_documents"
    ],
-   "seconds": 2.7,
+   "seconds": 3.2,
    "usage": {
-    "inputTokens": 2685,
+    "inputTokens": 2875,
     "outputTokens": 196,
-    "totalTokens": 2881
+    "totalTokens": 3071
    },
    "top_distance": 0.0875,
    "tender_hit": true,
@@ -436,20 +437,19 @@
    "ocid": "ocds-9t57fa-180974",
    "question": "Which organisation issued tender reference KZNGFA - RFP 2026/01 INT?",
    "gold": "KZN Growth Fund Trust",
-   "answer": "The organisation that issued tender reference KZNGFA - RFP 2026/01 INT is the KZN Growth Fund Trust. [ocds-9t57fa-180974:0]",
+   "answer": "The organization that issued tender reference KZNGFA - RFP 2026/01 INT is the KZN Growth Fund Trust. [ocds-9t57fa-180974:0]",
    "refused": false,
    "cited": 1,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "get_tender",
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 4.4,
+   "seconds": 2.7,
    "usage": {
-    "inputTokens": 3552,
-    "outputTokens": 225,
-    "totalTokens": 3777
+    "inputTokens": 1921,
+    "outputTokens": 134,
+    "totalTokens": 2055
    },
    "top_distance": 0.3377,
    "tender_hit": true,
@@ -463,20 +463,20 @@
    "ocid": "ocds-9t57fa-181747",
    "question": "When does the tender \"CONTRACT FOR THE MONTHLY PREVENTATIVE MAINTENANCE, SERVICING AND 24-HOUR EMERGENCY CALL-OUT OF LIFTS FOR THE PERIOD OF 36 MONTHS\" issued by KwaZulu-Natal Museum close?",
    "gold": "2026-12-22",
-   "answer": "The tender \"CONTRACT FOR THE MONTHLY PREVENTATIVE MAINTENANCE, SERVICING AND 24-HOUR EMERGENCY CALL-OUT OF LIFTS FOR THE PERIOD OF 36 MONTHS\" issued by KwaZulu-Natal Museum closes on 2026-12-22T16:00:00Z. [ocds-9t57fa-181747:0]",
+   "answer": "The tender titled \"CONTRACT FOR THE MONTHLY PREVENTATIVE MAINTENANCE, SERVICING AND 24-HOUR EMERGENCY CALL-OUT OF LIFTS FOR THE PERIOD OF 36 MONTHS\" issued by KwaZulu-Natal Museum closes on 2026-12-22T16:00:00Z. [ocds-9t57fa-181747:0]",
    "refused": false,
    "cited": 1,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "get_tender",
+    "find_by_reference",
     "search_tender_documents"
    ],
-   "seconds": 4.5,
+   "seconds": 4.9,
    "usage": {
-    "inputTokens": 3705,
-    "outputTokens": 308,
-    "totalTokens": 4013
+    "inputTokens": 4099,
+    "outputTokens": 364,
+    "totalTokens": 4463
    },
    "top_distance": 0.0673,
    "tender_hit": true,
@@ -490,24 +490,24 @@
    "ocid": "ocds-9t57fa-181343",
    "question": "Which organisation issued tender reference NST26/025?",
    "gold": "Public Works",
-   "answer": "I couldn't find that in the tender documents I've read. Can you provide more details about the tender?",
-   "refused": true,
-   "cited": 0,
+   "answer": "The organization that issued tender reference NST26/025 is Public Works. [ocds-9t57fa-181343:0]",
+   "refused": false,
+   "cited": 1,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 2.5,
+   "seconds": 2.6,
    "usage": {
-    "inputTokens": 2462,
-    "outputTokens": 136,
-    "totalTokens": 2598
+    "inputTokens": 1896,
+    "outputTokens": 139,
+    "totalTokens": 2035
    },
    "top_distance": 0.5479,
    "tender_hit": false,
    "gold_distance": null,
-   "correct": false
+   "correct": true
   },
   {
    "id": "date-18",
@@ -524,11 +524,11 @@
    "tool_calls": [
     "search_tender_documents"
    ],
-   "seconds": 2.8,
+   "seconds": 3.2,
    "usage": {
-    "inputTokens": 2741,
-    "outputTokens": 210,
-    "totalTokens": 2951
+    "inputTokens": 2915,
+    "outputTokens": 213,
+    "totalTokens": 3128
    },
    "top_distance": 0.0877,
    "tender_hit": true,
@@ -542,19 +542,19 @@
    "ocid": "ocds-9t57fa-181347",
    "question": "Which organisation issued tender reference RFQ-HO-1877?",
    "gold": "South African Maritime Safety Authority",
-   "answer": "The organization that issued tender reference RFQ-HO-1877 is the South African Maritime Safety Authority. [ocds-9t57fa-181347:0]",
+   "answer": "The organisation that issued tender reference RFQ-HO-1877 is the South African Maritime Safety Authority. [tender_result]",
    "refused": false,
-   "cited": 1,
-   "grounded": true,
+   "cited": 0,
+   "grounded": false,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 2.5,
+   "seconds": 2.4,
    "usage": {
-    "inputTokens": 2460,
-    "outputTokens": 113,
-    "totalTokens": 2573
+    "inputTokens": 1917,
+    "outputTokens": 102,
+    "totalTokens": 2019
    },
    "top_distance": 0.54,
    "tender_hit": true,
@@ -568,25 +568,18 @@
    "ocid": "ocds-9t57fa-181743",
    "question": "When does the tender \"The appointment of an Electrical Engineer to provide professional services for Department of Health: Ladysmith Hospital: Upgrading and replacement of standby...\" issued by Kwazulu Natal - Public Works (Head Office) close?",
    "gold": "2026-12-15",
-   "answer": "The tender titled \"The appointment of an Electrical Engineer to provide professional services for Department of Health: Ladysmith Hospital: Upgrading and replacement of standby...\" issued by Kwazulu Natal - Public Works (Head Office) closes on 2026-12-15T11:00:00Z. [ocds-9t57fa-181743:0]",
+   "answer": "ERROR MaxTokensReachedException: Model stopped generating due to maximum token limit. The partial message has been added to the conversation history. You can continue by calling the agent again. For more information see: https://stra",
    "refused": false,
-   "cited": 1,
-   "grounded": true,
+   "cited": 0,
+   "grounded": false,
    "invalid_citations": [],
-   "tool_calls": [
-    "get_tender",
-    "search_tender_documents"
-   ],
-   "seconds": 4.6,
-   "usage": {
-    "inputTokens": 3725,
-    "outputTokens": 283,
-    "totalTokens": 4008
-   },
+   "tool_calls": [],
+   "seconds": null,
+   "usage": {},
    "top_distance": 0.0861,
    "tender_hit": true,
    "gold_distance": 0.0861,
-   "correct": true
+   "correct": false
   },
   {
    "id": "buyer-21",
@@ -601,13 +594,13 @@
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 2.5,
+   "seconds": 2.8,
    "usage": {
-    "inputTokens": 2751,
-    "outputTokens": 142,
-    "totalTokens": 2893
+    "inputTokens": 1947,
+    "outputTokens": 145,
+    "totalTokens": 2092
    },
    "top_distance": 0.3628,
    "tender_hit": true,
@@ -627,13 +620,14 @@
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
+    "find_by_reference",
     "search_tender_documents"
    ],
-   "seconds": 6.1,
+   "seconds": 4.7,
    "usage": {
-    "inputTokens": 2587,
-    "outputTokens": 192,
-    "totalTokens": 2779
+    "inputTokens": 3931,
+    "outputTokens": 281,
+    "totalTokens": 4212
    },
    "top_distance": 0.1108,
    "tender_hit": true,
@@ -647,25 +641,24 @@
    "ocid": "ocds-9t57fa-181443",
    "question": "Which organisation issued tender reference RFQ-112831?",
    "gold": "Statistics South Africa",
-   "answer": "I couldn't find that in the tender documents I've read.",
-   "refused": true,
-   "cited": 0,
+   "answer": "The organisation that issued tender reference RFQ-112831 is Statistics South Africa. [ocds-9t57fa-181443:0]",
+   "refused": false,
+   "cited": 1,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents",
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 7.6,
+   "seconds": 2.6,
    "usage": {
-    "inputTokens": 5235,
-    "outputTokens": 191,
-    "totalTokens": 5426
+    "inputTokens": 1886,
+    "outputTokens": 112,
+    "totalTokens": 1998
    },
    "top_distance": 0.4886,
    "tender_hit": false,
    "gold_distance": null,
-   "correct": false
+   "correct": true
   },
   {
    "id": "date-24",
@@ -682,11 +675,11 @@
    "tool_calls": [
     "search_tender_documents"
    ],
-   "seconds": 4.4,
+   "seconds": 3.3,
    "usage": {
-    "inputTokens": 2856,
-    "outputTokens": 262,
-    "totalTokens": 3118
+    "inputTokens": 3122,
+    "outputTokens": 267,
+    "totalTokens": 3389
    },
    "top_distance": 0.1013,
    "tender_hit": true,
@@ -700,20 +693,19 @@
    "ocid": "ocds-9t57fa-181543",
    "question": "Which organisation issued tender reference E2386GXMPKUSR?",
    "gold": "ESKOM",
-   "answer": "The organization that issued tender reference E2386GXMPKUSR is ESKOM. [ocds-9t57fa-181543:0]",
+   "answer": "The organization that issued tender reference E2386GXMPKUSR is ESKOM. [toolResult]",
    "refused": false,
-   "cited": 1,
-   "grounded": true,
+   "cited": 0,
+   "grounded": false,
    "invalid_citations": [],
    "tool_calls": [
-    "get_tender",
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 8.6,
+   "seconds": 2.4,
    "usage": {
-    "inputTokens": 3413,
-    "outputTokens": 195,
-    "totalTokens": 3608
+    "inputTokens": 1911,
+    "outputTokens": 98,
+    "totalTokens": 2009
    },
    "top_distance": 0.546,
    "tender_hit": false,
@@ -727,20 +719,19 @@
    "ocid": "ocds-9t57fa-181053",
    "question": "When does the tender \"Appointment of a Service Provider to Undertake Household and Business Waste Collection at Steelpoort Town and Mapodila Township for a Period of Thirty-Six (3...\" issued by Fetakgomo Tubatse Local Municipality close?",
    "gold": "2027-02-04",
-   "answer": "The tender \"Appointment of a Service Provider to Undertake Household and Business Waste Collection at Steelpoort Town and Mapodila Township for a Period of Thirty-Six (3...\" issued by Fetakgomo Tubatse Local Municipality closes on 2027-02-04T12:00:00Z. [ocds-9t57fa-181053:0]",
+   "answer": "<response>The tender \"Appointment of a Service Provider to Undertake Household and Business Waste Collection at Steelpoort Town and Mapodila Township for a Period of Thirty-Six (3...\" issued by Fetakgomo Tubatse Local Municipality closes on 2027-02-04T12:00:00Z. [ocds-9t57fa-181053:0]</response>",
    "refused": false,
    "cited": 1,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "get_tender",
     "search_tender_documents"
    ],
-   "seconds": 7.9,
+   "seconds": 3.3,
    "usage": {
-    "inputTokens": 3779,
-    "outputTokens": 303,
-    "totalTokens": 4082
+    "inputTokens": 2932,
+    "outputTokens": 250,
+    "totalTokens": 3182
    },
    "top_distance": 0.0907,
    "tender_hit": true,
@@ -754,24 +745,24 @@
    "ocid": "ocds-9t57fa-181557",
    "question": "Which organisation issued tender reference E2226BMSERI?",
    "gold": "ESKOM",
-   "answer": "I couldn't find that in the tender documents I've read.",
-   "refused": true,
-   "cited": 0,
+   "answer": "The organisation that issued tender reference E2226BMSERI is ESKOM. [ocds-9t57fa-181557:0]",
+   "refused": false,
+   "cited": 1,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 4.3,
+   "seconds": 2.6,
    "usage": {
-    "inputTokens": 2373,
-    "outputTokens": 128,
-    "totalTokens": 2501
+    "inputTokens": 1914,
+    "outputTokens": 111,
+    "totalTokens": 2025
    },
    "top_distance": 0.5425,
    "tender_hit": false,
    "gold_distance": null,
-   "correct": false
+   "correct": true
   },
   {
    "id": "date-28",
@@ -788,11 +779,11 @@
    "tool_calls": [
     "search_tender_documents"
    ],
-   "seconds": 5.8,
+   "seconds": 3.0,
    "usage": {
-    "inputTokens": 2681,
-    "outputTokens": 227,
-    "totalTokens": 2908
+    "inputTokens": 2853,
+    "outputTokens": 209,
+    "totalTokens": 3062
    },
    "top_distance": 0.1329,
    "tender_hit": true,
@@ -806,19 +797,19 @@
    "ocid": "ocds-9t57fa-180983",
    "question": "Which organisation issued tender reference CDC/720/26?",
    "gold": "Eastern Cape - Coega Development Cooperation",
-   "answer": "The organisation that issued tender reference CDC/720/26 is Eastern Cape - Coega Development Cooperation. [ocds-9t57fa-180983:0]",
+   "answer": "The organisation that issued tender reference CDC/720/26 is the Eastern Cape - Coega Development Cooperation. [tender_result]",
    "refused": false,
-   "cited": 1,
-   "grounded": true,
+   "cited": 0,
+   "grounded": false,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 5.5,
+   "seconds": 5.4,
    "usage": {
-    "inputTokens": 2544,
-    "outputTokens": 113,
-    "totalTokens": 2657
+    "inputTokens": 1898,
+    "outputTokens": 101,
+    "totalTokens": 1999
    },
    "top_distance": 0.545,
    "tender_hit": true,
@@ -831,19 +822,19 @@
    "kind": "fake_reference",
    "question": "When does tender reference ZQX-1209/2026 close?",
    "gold": null,
-   "answer": "I couldn't find that in the tender documents I've read.",
+   "answer": "I couldn't find that in the tender documents I've read. Do you have the OCDS id for the tender?",
    "refused": true,
    "cited": 0,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 4.9,
+   "seconds": 3.9,
    "usage": {
-    "inputTokens": 2350,
-    "outputTokens": 91,
-    "totalTokens": 2441
+    "inputTokens": 1832,
+    "outputTokens": 162,
+    "totalTokens": 1994
    },
    "top_distance": 0.4493,
    "correct": true
@@ -854,19 +845,19 @@
    "kind": "fake_topic",
    "question": "What is the closing date of the tender for dragon-proof fencing for the Kruger rangers' hostel?",
    "gold": null,
-   "answer": "I couldn't find the tender for dragon-proof fencing for the Kruger rangers' hostel in the search results. Do you have the tender OCID or can you provide more details about the tender?",
+   "answer": "I couldn't find that in the tender documents I've read.",
    "refused": true,
    "cited": 0,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 5.1,
+   "seconds": 4.9,
    "usage": {
-    "inputTokens": 2898,
-    "outputTokens": 159,
-    "totalTokens": 3057
+    "inputTokens": 1831,
+    "outputTokens": 118,
+    "totalTokens": 1949
    },
    "top_distance": 0.4596,
    "correct": true
@@ -877,19 +868,19 @@
    "kind": "fake_reference",
    "question": "When does tender reference ZQX-9437/2026 close?",
    "gold": null,
-   "answer": "I couldn't find that in the tender documents I've read.",
+   "answer": "I couldn't find a tender with the reference ZQX-9437/2026. Could you please verify the reference number?",
    "refused": true,
    "cited": 0,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 3.4,
+   "seconds": 5.9,
    "usage": {
-    "inputTokens": 2352,
-    "outputTokens": 93,
-    "totalTokens": 2445
+    "inputTokens": 1828,
+    "outputTokens": 154,
+    "totalTokens": 1982
    },
    "top_distance": 0.4608,
    "correct": true
@@ -900,20 +891,20 @@
    "kind": "fake_topic",
    "question": "What is the closing date of the tender for maintenance of the Cape Town monorail to Robben Island?",
    "gold": null,
-   "answer": "I couldn't find that in the tender documents I've read.",
+   "answer": "<answer>I couldn't find that in the tender documents I've read.</answer>",
    "refused": true,
    "cited": 0,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents",
+    "find_by_reference",
     "search_tender_documents"
    ],
-   "seconds": 8.8,
+   "seconds": 6.5,
    "usage": {
-    "inputTokens": 5670,
-    "outputTokens": 196,
-    "totalTokens": 5866
+    "inputTokens": 3932,
+    "outputTokens": 202,
+    "totalTokens": 4134
    },
    "top_distance": 0.3972,
    "correct": true
@@ -924,19 +915,19 @@
    "kind": "fake_reference",
    "question": "When does tender reference ZQX-9008/2026 close?",
    "gold": null,
-   "answer": "I couldn't find that in the tender documents I've read.",
+   "answer": "I couldn't find a tender with the reference ZQX-9008/2026. Could you please verify the reference number?",
    "refused": true,
    "cited": 0,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 5.5,
+   "seconds": 4.3,
    "usage": {
-    "inputTokens": 2369,
-    "outputTokens": 136,
-    "totalTokens": 2505
+    "inputTokens": 1829,
+    "outputTokens": 154,
+    "totalTokens": 1983
    },
    "top_distance": 0.4665,
    "correct": true
@@ -947,19 +938,101 @@
    "kind": "fake_topic",
    "question": "What is the closing date of the tender for a ski lift at Durban beachfront?",
    "gold": null,
-   "answer": "I couldn't find that in the tender documents I've read. Could you provide more details about the tender or check if there are other tenders that might be relevant?",
+   "answer": "<response>I couldn't find that in the tender documents I've read.</response>",
    "refused": true,
    "cited": 0,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
+    "search_tender_documents",
     "search_tender_documents"
    ],
-   "seconds": 5.1,
+   "seconds": 488.1,
    "usage": {
-    "inputTokens": 2683,
-    "outputTokens": 146,
-    "totalTokens": 2829
+    "inputTokens": 3487860,
+    "outputTokens": 4558,
+    "totalTokens": 3492418
    },
    "top_distance": 0.5215,
    "correct": true
@@ -970,19 +1043,19 @@
    "kind": "fake_reference",
    "question": "When does tender reference ZQX-3140/2026 close?",
    "gold": null,
-   "answer": "I couldn't find that in the tender documents I've read.",
+   "answer": "I couldn't find a tender with the reference ZQX-3140/2026. Could you please verify the reference number?",
    "refused": true,
    "cited": 0,
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 4.7,
+   "seconds": 13.4,
    "usage": {
-    "inputTokens": 2337,
-    "outputTokens": 91,
-    "totalTokens": 2428
+    "inputTokens": 1832,
+    "outputTokens": 154,
+    "totalTokens": 1986
    },
    "top_distance": 0.4651,
    "correct": true
@@ -993,7 +1066,7 @@
    "kind": "fake_topic",
    "question": "What is the closing date of the tender for a nuclear-powered ferry between Gqeberha and East London?",
    "gold": null,
-   "answer": "I couldn't find that in the tender documents I've read.",
+   "answer": "<response>I couldn't find that in the tender documents I've read.</response>",
    "refused": true,
    "cited": 0,
    "grounded": true,
@@ -1001,11 +1074,11 @@
    "tool_calls": [
     "search_tender_documents"
    ],
-   "seconds": 5.2,
+   "seconds": 2.7,
    "usage": {
-    "inputTokens": 2607,
-    "outputTokens": 127,
-    "totalTokens": 2734
+    "inputTokens": 2800,
+    "outputTokens": 133,
+    "totalTokens": 2933
    },
    "top_distance": 0.51,
    "correct": true
@@ -1022,13 +1095,13 @@
    "grounded": true,
    "invalid_citations": [],
    "tool_calls": [
-    "search_tender_documents"
+    "find_by_reference"
    ],
-   "seconds": 5.6,
+   "seconds": 2.7,
    "usage": {
-    "inputTokens": 2346,
+    "inputTokens": 1830,
     "outputTokens": 140,
-    "totalTokens": 2486
+    "totalTokens": 1970
    },
    "top_distance": 0.4518,
    "correct": true
@@ -1039,7 +1112,7 @@
    "kind": "fake_topic",
    "question": "What is the closing date of the tender for a camel breeding programme for the Free State?",
    "gold": null,
-   "answer": "I couldn't find that in the tender documents I've read.",
+   "answer": "I couldn't find the tender for a camel breeding programme for the Free State in the search results. Do you have the reference number for the tender?",
    "refused": true,
    "cited": 0,
    "grounded": true,
@@ -1047,11 +1120,11 @@
    "tool_calls": [
     "search_tender_documents"
    ],
-   "seconds": 3.5,
+   "seconds": 2.7,
    "usage": {
-    "inputTokens": 2673,
-    "outputTokens": 118,
-    "totalTokens": 2791
+    "inputTokens": 2861,
+    "outputTokens": 136,
+    "totalTokens": 2997
    },
    "top_distance": 0.5741,
    "correct": true

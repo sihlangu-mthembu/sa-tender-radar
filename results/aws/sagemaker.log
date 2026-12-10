@@ -32,8 +32,8 @@ See https://github.com/aws/sagemaker-python-sdk/blob/master/migration.md for the
   warn_v2_deprecation(
 WARNING:sagemaker.deprecations:SKLearnProcessor is part of the SageMaker Python SDK v2, which is on path of deprecation. In v3, use `DataProcessor` (`from sagemaker.mlops.processing import DataProcessor`).
 See https://github.com/aws/sagemaker-python-sdk/blob/master/migration.md for the migration guide. Set SAGEMAKER_SUPPRESS_V2_WARNING=1 to silence this warning.
-INFO:sagemaker.image_uris:Defaulting to only available Python version: py3
 INFO:botocore.credentials:Found credentials in environment variables.
+INFO:sagemaker.image_uris:Defaulting to only available Python version: py3
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sagemaker/workflow/pipeline_context.py:340: UserWarning: Running within a PipelineSession, there will be No Wait, No Logs, and No Job being started.
   warnings.warn(
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sagemaker/model.py:347: SageMakerV2DeprecationWarning: SKLearnModel is part of the SageMaker Python SDK v2, which is on path of deprecation. In v3, use `ModelBuilder` (`from sagemaker.serve import ModelBuilder`).
@@ -61,16 +61,16 @@ WARNING:sagemaker.workflow.utilities:Popping out 'ModelPackageName' from the pip
 WARNING:sagemaker.workflow.utilities:Popping out 'ProcessingJobName' from the pipeline definition by default since it will be overridden at pipeline execution time. Please utilize the PipelineDefinitionConfig to persist this field in the pipeline definition if desired.
 INFO:sagemaker.telemetry.telemetry_logging:SageMaker Python SDK will collect telemetry to help us better understand our user's needs, diagnose issues, and deliver additional features.
 To opt out of telemetry, please disable via TelemetryOptOut parameter in SDK defaults config. For more information, refer to https://sagemaker.readthedocs.io/en/stable/overview.html#configuring-and-using-defaults-with-the-sagemaker-python-sdk.
-started arn:aws:sagemaker:eu-north-1:024196520992:pipeline/tender-radar-category/execution/w3zfuo23vsa2
+started arn:aws:sagemaker:eu-north-1:024196520992:pipeline/tender-radar-category/execution/i20stx5qamqy
 {
- "run_id": "20261210T195532",
+ "run_id": "20261210T201504",
  "pipeline_status": "Succeeded",
  "steps": [
   {
    "step": "Train",
    "status": "Succeeded",
    "reason": "",
-   "seconds": 303
+   "seconds": 304
   },
   {
    "step": "Evaluate",
@@ -88,13 +88,13 @@ started arn:aws:sagemaker:eu-north-1:024196520992:pipeline/tender-radar-category
    "step": "Register-RegisterModel",
    "status": "Succeeded",
    "reason": "",
-   "seconds": 2
+   "seconds": 1
   },
   {
    "step": "ScoreRecentTenders",
    "status": "Succeeded",
    "reason": "",
-   "seconds": 304
+   "seconds": 305
   }
  ],
  "evaluation": {
@@ -146,7 +146,7 @@ started arn:aws:sagemaker:eu-north-1:024196520992:pipeline/tender-radar-category
   ]
  },
  "registered_model": {
-  "arn": "arn:aws:sagemaker:eu-north-1:024196520992:model-package/tender-radar-category/3",
+  "arn": "arn:aws:sagemaker:eu-north-1:024196520992:model-package/tender-radar-category/4",
   "status": "PendingManualApproval"
  },
  "flagged_tenders": 7,
