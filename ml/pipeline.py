@@ -37,17 +37,68 @@ MIN_MACRO_F1 = float(os.environ.get("MIN_MACRO_F1", "0.5"))
 SK = "1.2-1"
 CODE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "code")
 
+def pick_instance(kind, candidates):
+    """New accounts start with a quota of 0 for many SageMaker instance types, and the quota only shows when a job is
+    created. So: create a tiny job on each candidate, keep the first that the quota accepts, stop it at once."""
+    from sagemaker import image_uris
+    sm = boto3.client("sagemaker", region_name=REGION)
+    image = image_uris.retrieve("sklearn", REGION, SK)
+    tried = []
+    for itype in candidates:
+        name = f"tr-probe-{kind[:4]}-{itype.replace('ml.', '').replace('.', '-')}-{int(time.time())}"[:63]
+        try:
+            if kind == "training":
+                sm.create_training_job(
+                    TrainingJobName=name, RoleArn=ROLE,
+                    AlgorithmSpecification={"TrainingImage": image, "TrainingInputMode": "File"},
+                    OutputDataConfig={"S3OutputPath": f"s3://{BUCKET}/probe"},
+                    ResourceConfig={"InstanceType": itype, "InstanceCount": 1, "VolumeSizeInGB": 5},
+                    StoppingCondition={"MaxRuntimeInSeconds": 60})
+                sm.stop_training_job(TrainingJobName=name)
+            else:
+                sm.create_processing_job(
+                    ProcessingJobName=name, RoleArn=ROLE,
+                    AppSpecification={"ImageUri": image, "ContainerEntrypoint": ["true"]},
+                    ProcessingResources={"ClusterConfig": {"InstanceType": itype, "InstanceCount": 1, "VolumeSizeInGB": 5}},
+                    StoppingCondition={"MaxRuntimeInSeconds": 60})
+                sm.stop_processing_job(ProcessingJobName=name)
+            print(f"{kind}: using {itype} (quota available); not available: {tried}", flush=True)
+            return itype, tried
+        except sm.exceptions.ResourceLimitExceeded:
+            tried.append(itype)
+        except Exception as e:
+            if "limit" in str(e).lower() or "quota" in str(e).lower():
+                tried.append(itype)
+                continue
+            print(f"{kind} probe on {itype}: {type(e).__name__}: {str(e)[:200]}", flush=True)
+            return itype, tried  # created; stopping may race the job's own failure, which is fine
+    print(f"{kind}: no candidate instance type has quota in {REGION}: {tried}", flush=True)
+    return None, tried
+
+
+TRAIN_TYPES = ["ml.m5.large", "ml.m5.xlarge", "ml.m4.xlarge", "ml.c5.xlarge", "ml.c5.large", "ml.m5.2xlarge", "ml.c4.xlarge"]
+PROC_TYPES = ["ml.t3.medium", "ml.t3.large", "ml.m5.large", "ml.m5.xlarge", "ml.c5.xlarge", "ml.m4.xlarge"]
+TRAIN_INSTANCE, TRAIN_NO_QUOTA = pick_instance("training", TRAIN_TYPES)
+PROC_INSTANCE, PROC_NO_QUOTA = pick_instance("processing", PROC_TYPES)
+if not TRAIN_INSTANCE or not PROC_INSTANCE:
+    os.makedirs("results", exist_ok=True)
+    json.dump({"run_id": RUN_ID, "pipeline_status": "NotStarted",
+               "reason": "No SageMaker instance quota in this account for the candidate types",
+               "no_quota": {"training": TRAIN_NO_QUOTA, "processing": PROC_NO_QUOTA}, "region": REGION},
+              open("results/sagemaker.json", "w"), indent=1)
+    sys.exit(1)
+
 session = PipelineSession(boto_session=boto3.Session(region_name=REGION), default_bucket=BUCKET,
                           default_bucket_prefix="sagemaker")
 run_uri = ParameterString(name="RunUri")
 data = lambda name: Join(on="/", values=[run_uri, "data", name])  # noqa: E731
 
 est = SKLearn(entry_point="train.py", source_dir=CODE, framework_version=SK, py_version="py3", role=ROLE,
-              instance_type="ml.m5.large", instance_count=1, sagemaker_session=session,
+              instance_type=TRAIN_INSTANCE, instance_count=1, sagemaker_session=session,
               output_path=f"s3://{BUCKET}/models", hyperparameters={"c": 4.0}, max_run=1800)
 step_train = TrainingStep(name="Train", step_args=est.fit({"train": TrainingInput(data("train"), content_type="text/csv")}))
 
-proc = SKLearnProcessor(framework_version=SK, role=ROLE, instance_type="ml.t3.medium", instance_count=1,
+proc = SKLearnProcessor(framework_version=SK, role=ROLE, instance_type=PROC_INSTANCE, instance_count=1,
                         sagemaker_session=session, max_runtime_in_seconds=1200)
 report = PropertyFile(name="Evaluation", output_name="evaluation", path="evaluation.json")
 model_uri = step_train.properties.ModelArtifacts.S3ModelArtifacts
@@ -124,7 +175,8 @@ if __name__ == "__main__":
            "registered_model": {"arn": pkgs[0]["ModelPackageArn"], "status": pkgs[0]["ModelApprovalStatus"]} if pkgs else None,
            "flagged_tenders": flags["flagged"] if flags else None, "quality_bar": {"min_macro_f1": MIN_MACRO_F1,
                                                                                     "must_beat_majority_baseline": True},
-           "instances": {"training": "ml.m5.large", "processing": "ml.t3.medium"}, "region": REGION}
+           "instances": {"training": TRAIN_INSTANCE, "processing": PROC_INSTANCE,
+                         "no_quota": {"training": TRAIN_NO_QUOTA, "processing": PROC_NO_QUOTA}}, "region": REGION}
     os.makedirs("results", exist_ok=True)
     json.dump(out, open("results/sagemaker.json", "w"), indent=1, default=str)
     if flags:

@@ -10,7 +10,9 @@ Lambda stops at 15 minutes, so both halves run in parallel: the release pages (d
 Event: {"a": "2026-11-30", "b": "2026-12-04", "n": 45, "bucket": "...", "key": "prep/passages.json"}
 """
 import json
+import ssl
 import time
+import urllib.request
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
@@ -19,6 +21,38 @@ import boto3
 
 from fetch_tenders import API, _get
 from tenderqa.ingest import tender_chunks
+
+
+def _contexts():
+    """Python's default TLS settings had every handshake with the eTenders API cut off (UNEXPECTED_EOF), from GitHub
+    and from AWS, while the Node collectors still read it. Certificates are verified in every option; only the
+    protocol version, cipher level and legacy renegotiation flag change."""
+    def ctx(max12=False, seclevel1=False, legacy=False):
+        c = ssl.create_default_context()
+        if max12:
+            c.maximum_version = ssl.TLSVersion.TLSv1_2
+        if seclevel1:
+            c.set_ciphers("DEFAULT:@SECLEVEL=1")
+        if legacy:
+            c.options |= getattr(ssl, "OP_LEGACY_SERVER_CONNECT", 0x4)
+        return c
+    return [("default", ctx()), ("tls1.2", ctx(max12=True)), ("legacy-renegotiation", ctx(legacy=True)),
+            ("tls1.2+legacy", ctx(max12=True, legacy=True)), ("tls1.2+legacy+seclevel1", ctx(True, True, True))]
+
+
+def use_working_tls(url):
+    """Install the first TLS context that completes a request to `url` (used by every urlopen in this process)."""
+    for name, c in _contexts():
+        opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=c))
+        try:
+            with opener.open(urllib.request.Request(url, headers={"User-Agent": "tender-radar-qa/1.0"}), timeout=30) as r:
+                r.read(100)
+            urllib.request.install_opener(opener)
+            print(f"TLS: '{name}' works", flush=True)
+            return name
+        except Exception as e:
+            print(f"TLS: '{name}' failed: {type(e).__name__}: {str(e)[:120]}", flush=True)
+    return None
 
 
 def _tender(x):
@@ -57,6 +91,9 @@ def fetch_parallel(a, b, pages=20):
 def handler(event, context):
     t0 = time.time()
     a, b, n = event["a"], event["b"], int(event["n"])
+    tls = use_working_tls(API.format(p=1, a=a, b=a))
+    if tls is None:
+        raise RuntimeError("No TLS setting reaches the eTenders API from here; see the log")
     tenders = fetch_parallel(a, b)
     print(f"listed {len(tenders)} tenders in {time.time() - t0:.0f}s", flush=True)
     tenders.sort(key=lambda t: zlib.crc32(str(t["ocid"]).encode()))
@@ -82,7 +119,7 @@ def handler(event, context):
         for i, c in enumerate(chunks):
             passages.append({"id": f"{t['ocid']}:{i}", "text": c.page_content, **c.metadata})
     out = {"tenders": len(tenders), "with_text": with_text, "pages": pages, "passages": passages,
-           "list_seconds": listed, "seconds": round(time.time() - t0, 1)}
+           "tls": tls, "list_seconds": listed, "seconds": round(time.time() - t0, 1)}
     boto3.client("s3").put_object(Bucket=event["bucket"], Key=event["key"], Body=json.dumps(out, default=str).encode())
     summary = {k: v for k, v in out.items() if k != "passages"}
     summary["passages"] = len(passages)
