@@ -72,6 +72,9 @@ resource "aws_iam_role_policy" "sagemaker" {
       { Effect = "Allow", Action = ["ecr:GetAuthorizationToken", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer",
       "ecr:BatchCheckLayerAvailability"], Resource = "*" },
       { Effect = "Allow", Action = ["sagemaker:*"], Resource = "*" },
+      # Pipeline steps start training and processing jobs that run as this same role.
+      { Effect = "Allow", Action = ["iam:PassRole"], Resource = aws_iam_role.sagemaker.arn,
+      Condition = { StringEquals = { "iam:PassedToService" = "sagemaker.amazonaws.com" } } },
     ]
   })
 }
@@ -137,6 +140,51 @@ resource "aws_lambda_function" "ask" {
     }
   }
   depends_on = [aws_cloudwatch_log_group.ask]
+}
+
+# ---------- benchmark document reader (eTenders is reachable from AWS, not from GitHub's runners) ----------
+resource "aws_iam_role" "prep" {
+  name = "tender-radar-prep-lambda"
+  assume_role_policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{ Effect = "Allow", Principal = { Service = "lambda.amazonaws.com" }, Action = "sts:AssumeRole" }]
+  })
+}
+
+resource "aws_iam_role_policy" "prep" {
+  name = "tender-radar-prep"
+  role = aws_iam_role.prep.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Effect = "Allow", Action = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], Resource = "*" },
+      { Effect = "Allow", Action = ["s3:PutObject"], Resource = "${aws_s3_bucket.ml.arn}/prep/*" },
+    ]
+  })
+}
+
+resource "aws_s3_object" "prep_package" {
+  bucket = aws_s3_bucket.ml.id
+  key    = "lambda/prep-${filesha256(var.prep_zip)}.zip"
+  source = var.prep_zip
+}
+
+resource "aws_cloudwatch_log_group" "prep" {
+  name              = "/aws/lambda/tender-radar-prep"
+  retention_in_days = 14
+}
+
+resource "aws_lambda_function" "prep" {
+  function_name    = "tender-radar-prep"
+  role             = aws_iam_role.prep.arn
+  runtime          = "python3.12"
+  handler          = "prep_handler.handler"
+  s3_bucket        = aws_s3_object.prep_package.bucket
+  s3_key           = aws_s3_object.prep_package.key
+  source_code_hash = filebase64sha256(var.prep_zip)
+  timeout          = 900
+  memory_size      = 2048
+  depends_on       = [aws_cloudwatch_log_group.prep]
 }
 
 # IAM-signed callers only: a public URL would let anyone spend Bedrock credits.

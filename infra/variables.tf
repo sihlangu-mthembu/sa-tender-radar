@@ -21,6 +21,12 @@ variable "lambda_zip" {
   default     = "../build/ask.zip"
 }
 
+variable "prep_zip" {
+  description = "Path to the benchmark document reader package, built by the workflow"
+  type        = string
+  default     = "../build/prep.zip"
+}
+
 variable "vector_index" {
   type    = string
   default = "tender-docs"

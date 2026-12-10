@@ -33,6 +33,12 @@ jobs:
           cp -r bedrock/handler.py bedrock/tenderqa_bedrock build/pkg/
           (cd build/pkg && zip -qr9 ../ask.zip . -x '*/__pycache__/*')
           ls -la build/ask.zip
+          mkdir -p build/prep
+          pip install -q langchain-core==1.9.1 langchain-text-splitters==1.2.0 pypdf==7.2.0 -t build/prep \
+            --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.12
+          cp -r qa/tenderqa qa/eval/fetch_tenders.py bedrock/prep_handler.py build/prep/
+          (cd build/prep && zip -qr9 ../prep.zip . -x '*/__pycache__/*')
+          ls -la build/prep.zip
       - uses: aws-actions/configure-aws-credentials@v4
         with: { role-to-assume: "${{ env.ROLE_ARN }}", aws-region: "${{ env.AWS_REGION }}" }
       - uses: hashicorp/setup-terraform@v3
@@ -69,12 +75,19 @@ jobs:
         id: passages
         uses: actions/cache@v4
         with: { path: build/passages.json, key: "passages-2026-11-30-2026-12-04-45-${{ hashFiles('qa/tenderqa/ingest.py', 'qa/eval/fetch_tenders.py') }}" }
-      - name: Rebuild the test-set passages before any AWS credentials are issued (they last one hour)
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: steps.passages.outputs.cache-hit != 'true'
+        with: { role-to-assume: "${{ env.ROLE_ARN }}", aws-region: "${{ env.AWS_REGION }}" }
+      - name: Read the test-set documents inside AWS (GitHub's runners cannot reach eTenders)
         if: steps.passages.outputs.cache-hit != 'true'
         run: |
-          mkdir -p results/aws
-          set -o pipefail
-          python bedrock/eval_bedrock.py 2026-11-30 2026-12-04 45 --prepare 2>&1 | tail -60 | tee results/aws/bedrock_prepare.log
+          mkdir -p results/aws build
+          aws lambda invoke --function-name tender-radar-prep --cli-read-timeout 960 --cli-binary-format raw-in-base64-out \
+            --payload '{"a": "2026-11-30", "b": "2026-12-04", "n": 45, "bucket": "${{ needs.terraform.outputs.ml_bucket }}", "key": "prep/passages.json"}' \
+            results/aws/prep_summary.json | tee results/aws/bedrock_prepare.log
+          cat results/aws/prep_summary.json | tee -a results/aws/bedrock_prepare.log
+          aws s3 cp "s3://${{ needs.terraform.outputs.ml_bucket }}/prep/passages.json" build/passages.json
+      # Fresh credentials for the scoring run: one OIDC session lasts an hour.
       - uses: aws-actions/configure-aws-credentials@v4
         with: { role-to-assume: "${{ env.ROLE_ARN }}", aws-region: "${{ env.AWS_REGION }}" }
       - name: Benchmark on the saved test set (same tenders, passages and questions as the Gemini/pgvector run)
