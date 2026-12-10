@@ -1,12 +1,12 @@
 {
- "run_id": "20261210T164321",
+ "run_id": "20261210T184002",
  "pipeline_status": "Failed",
  "steps": [
   {
    "step": "Train",
    "status": "Failed",
-   "reason": "ClientError: Failed to invoke sagemaker:CreateTrainingJob. Error Details: User: arn:aws:sts::024196520992:assumed-role/tender-radar-sagemaker/sagemaker-pipeline-z1y45iora4yv-Train is not authorized to perform: iam:PassRole on resource: arn:aws:iam::024196520992:role/tender-radar-sagemaker because no",
-   "seconds": 1
+   "reason": "Step failed after exhausting 1 retry attempt(s):\nAttempt 1 error: ClientError: Failed to invoke sagemaker:CreateTrainingJob. Error Details: The account-level service limit 'ml.m5.large for training job usage' is 0 Instances, with current utilization of 0 Instances and a request delta of 1 Instances.",
+   "seconds": 2
   }
  ],
  "evaluation": null,
