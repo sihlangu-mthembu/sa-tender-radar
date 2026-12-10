@@ -1,0 +1,52 @@
+{
+ "textract": {
+  "eu-north-1": "service not offered in this region",
+  "eu-central-1": "allowed by organisation; our role lacks permission",
+  "eu-west-1": "allowed by organisation; our role lacks permission"
+ },
+ "bedrock-agentcore-control": {
+  "eu-north-1": "allowed by organisation; our role lacks permission",
+  "eu-central-1": "allowed by organisation; our role lacks permission",
+  "eu-west-1": "allowed by organisation; our role lacks permission"
+ },
+ "ecr": {
+  "eu-north-1": "allowed by organisation; our role lacks permission",
+  "eu-central-1": "allowed by organisation; our role lacks permission",
+  "eu-west-1": "allowed by organisation; our role lacks permission"
+ },
+ "ecs": {
+  "eu-north-1": "allowed by organisation; our role lacks permission",
+  "eu-central-1": "allowed by organisation; our role lacks permission",
+  "eu-west-1": "allowed by organisation; our role lacks permission"
+ },
+ "stepfunctions": {
+  "eu-north-1": "allowed by organisation; our role lacks permission",
+  "eu-central-1": "allowed by organisation; our role lacks permission",
+  "eu-west-1": "allowed by organisation; our role lacks permission"
+ },
+ "bedrock": {
+  "eu-north-1": "allowed by organisation; our role lacks permission",
+  "eu-central-1": "allowed by organisation; our role lacks permission",
+  "eu-west-1": "allowed by organisation; our role lacks permission"
+ },
+ "lambda": {
+  "eu-north-1": "allowed by organisation; our role lacks permission",
+  "eu-central-1": "allowed by organisation; our role lacks permission",
+  "eu-west-1": "allowed by organisation; our role lacks permission"
+ },
+ "s3": {
+  "eu-north-1": "allowed by organisation; our role lacks permission",
+  "eu-central-1": "allowed by organisation; our role lacks permission",
+  "eu-west-1": "allowed by organisation; our role lacks permission"
+ },
+ "cloudwatch": {
+  "eu-north-1": "allowed by organisation; our role lacks permission",
+  "eu-central-1": "allowed by organisation; our role lacks permission",
+  "eu-west-1": "allowed by organisation; our role lacks permission"
+ },
+ "comprehend": {
+  "eu-north-1": "service not offered in this region",
+  "eu-central-1": "allowed by organisation; our role lacks permission",
+  "eu-west-1": "allowed by organisation; our role lacks permission"
+ }
+}
