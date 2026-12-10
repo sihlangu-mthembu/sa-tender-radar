@@ -1,29 +1,3 @@
-2026-12-10T18:45:03 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:45:03 retry 4: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:45:23 retry 5: <urlopen error [Errno 110] Connection timed out>
-2026-12-10T18:45:39 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:45:39 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:14 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:18 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:31 retry 5: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:46:55 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:47:11 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
-2026-12-10T18:47:11 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
 2026-12-10T18:47:29 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
 2026-12-10T18:47:50 retry 1: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>
 2026-12-10T18:47:57 END RequestId: 6420eb14-4c85-4c28-8e15-0493491d72cf
@@ -148,3 +122,29 @@
 2026-12-10T19:01:41 TLS: 'tls1.2' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
 2026-12-10T19:02:11 TLS: 'legacy-renegotiation' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
 2026-12-10T19:02:41 TLS: 'tls1.2+legacy' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:03:11 TLS: 'tls1.2+legacy+seclevel1' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:03:11 [ERROR] RuntimeError: No TLS setting reaches the eTenders API from here; see the log
+Traceback (most recent call last):
+  File "/var/task/prep_handler.py", line 96, in handler
+    raise RuntimeError("No TLS setting reaches the eTenders API from here; see the log")
+2026-12-10T19:03:11 END RequestId: f2262b8b-6cfd-4c34-b97a-e6ad592d8bc2
+2026-12-10T19:03:11 REPORT RequestId: f2262b8b-6cfd-4c34-b97a-e6ad592d8bc2	Duration: 151580.51 ms	Billed Duration: 152568 ms	Memory Size: 2048 MB	Max Memory Used: 103 MB	Init Duration: 987.22 ms
+2026-12-10T19:05:39 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:eu-north-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+2026-12-10T19:05:40 START RequestId: 5e1f4ea3-41e8-4d8d-b38c-1c12abb412de Version: $LATEST
+2026-12-10T19:06:11 TLS: 'default' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:06:41 TLS: 'tls1.2' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:07:11 TLS: 'legacy-renegotiation' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:07:41 TLS: 'tls1.2+legacy' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:08:12 TLS: 'tls1.2+legacy+seclevel1' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:08:12 [ERROR] RuntimeError: No TLS setting reaches the eTenders API from here; see the log
+Traceback (most recent call last):
+  File "/var/task/prep_handler.py", line 96, in handler
+    raise RuntimeError("No TLS setting reaches the eTenders API from here; see the log")
+2026-12-10T19:08:12 END RequestId: 5e1f4ea3-41e8-4d8d-b38c-1c12abb412de
+2026-12-10T19:08:12 REPORT RequestId: 5e1f4ea3-41e8-4d8d-b38c-1c12abb412de	Duration: 151391.12 ms	Billed Duration: 152588 ms	Memory Size: 2048 MB	Max Memory Used: 103 MB	Init Duration: 1196.01 ms
+2026-12-10T19:11:49 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:eu-north-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+2026-12-10T19:11:50 START RequestId: b25f0a63-527d-49b3-ae80-0d2488fb5249 Version: $LATEST
+2026-12-10T19:12:20 TLS: 'default' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:12:50 TLS: 'tls1.2' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:13:21 TLS: 'legacy-renegotiation' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:13:51 TLS: 'tls1.2+legacy' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>

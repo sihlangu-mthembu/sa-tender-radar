@@ -1,24 +1,24 @@
 {
- "run_id": "20261210T184002",
- "pipeline_status": "Failed",
- "steps": [
-  {
-   "step": "Train",
-   "status": "Failed",
-   "reason": "Step failed after exhausting 1 retry attempt(s):\nAttempt 1 error: ClientError: Failed to invoke sagemaker:CreateTrainingJob. Error Details: The account-level service limit 'ml.m5.large for training job usage' is 0 Instances, with current utilization of 0 Instances and a request delta of 1 Instances.",
-   "seconds": 2
-  }
- ],
- "evaluation": null,
- "registered_model": null,
- "flagged_tenders": null,
- "quality_bar": {
-  "min_macro_f1": 0.5,
-  "must_beat_majority_baseline": true
- },
- "instances": {
-  "training": "ml.m5.large",
-  "processing": "ml.t3.medium"
+ "run_id": "20261210T191144",
+ "pipeline_status": "NotStarted",
+ "reason": "No SageMaker instance quota in this account for the candidate types",
+ "no_quota": {
+  "training": [
+   "ml.m5.large",
+   "ml.m5.xlarge",
+   "ml.m4.xlarge",
+   "ml.c5.xlarge",
+   "ml.t3.medium",
+   "ml.t3.large",
+   "ml.m6i.large",
+   "ml.m7i.large",
+   "ml.c7i.large",
+   "ml.r5.large",
+   "ml.c6i.xlarge",
+   "ml.m5.2xlarge",
+   "ml.c4.xlarge"
+  ],
+  "processing": []
  },
  "region": "eu-north-1"
 }
