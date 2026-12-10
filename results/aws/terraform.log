@@ -22,27 +22,27 @@ rerun this command to reinitialize your working directory. If you forget, other
 commands will detect it and remind you to do so if necessary.[0m
 [32m[1mSuccess![0m The configuration is valid.
 [0m
+data.aws_ssm_parameter.budget_email: Reading...
 data.aws_caller_identity.me: Reading...
+aws_sagemaker_model_package_group.category: Refreshing state... [id=tender-radar-category]
+aws_cloudwatch_log_group.ask: Refreshing state... [id=/aws/lambda/tender-radar-ask]
+aws_iam_role.ask: Refreshing state... [id=tender-radar-ask-lambda]
 aws_cloudwatch_log_group.prep: Refreshing state... [id=/aws/lambda/tender-radar-prep]
 aws_iam_role.prep: Refreshing state... [id=tender-radar-prep-lambda]
-aws_cloudwatch_log_group.ask: Refreshing state... [id=/aws/lambda/tender-radar-ask]
-aws_sagemaker_model_package_group.category: Refreshing state... [id=tender-radar-category]
-data.aws_ssm_parameter.budget_email: Reading...
-aws_iam_role.ask: Refreshing state... [id=tender-radar-ask-lambda]
 aws_iam_role.sagemaker: Refreshing state... [id=tender-radar-sagemaker]
-data.aws_caller_identity.me: Read complete after 0s [id=024196520992]
+data.aws_caller_identity.me: Read complete after 1s [id=024196520992]
 aws_s3_bucket.ml: Refreshing state... [id=tender-radar-ml-024196520992]
 aws_iam_role_policy.ask: Refreshing state... [id=tender-radar-ask-lambda:tender-radar-ask]
-data.aws_ssm_parameter.budget_email: Read complete after 0s [id=/tender-radar/budget-email]
+data.aws_ssm_parameter.budget_email: Read complete after 1s [id=/tender-radar/budget-email]
 aws_budgets_budget.monthly: Refreshing state... [id=024196520992:tender-radar-monthly]
 aws_iam_role_policy.sagemaker: Refreshing state... [id=tender-radar-sagemaker:tender-radar-sagemaker]
 aws_s3_bucket_public_access_block.ml: Refreshing state... [id=tender-radar-ml-024196520992]
-aws_s3_object.ask_package: Refreshing state... [id=tender-radar-ml-024196520992/lambda/ask-384b30b9417612658dab7de10d6d077779138df61196d90f0f54edffd35b29c2.zip]
-aws_s3_bucket_lifecycle_configuration.ml: Refreshing state... [id=tender-radar-ml-024196520992]
 aws_iam_role_policy.prep: Refreshing state... [id=tender-radar-prep-lambda:tender-radar-prep]
-aws_s3_object.prep_package: Refreshing state... [id=tender-radar-ml-024196520992/lambda/prep-051e3ecb0cb86f31fc7fc0979a0711d3ddd8011b22d8afd86a637157dfff3803.zip]
-aws_lambda_function.ask: Refreshing state... [id=tender-radar-ask]
+aws_s3_object.prep_package: Refreshing state... [id=tender-radar-ml-024196520992/lambda/prep-17b60880765a5015b3c5b5938417635021f281950a9325ab19ac9c9e131f3c1d.zip]
+aws_s3_object.ask_package: Refreshing state... [id=tender-radar-ml-024196520992/lambda/ask-c89604157434bbe7a20865eaf44901ca47a5ec8f4fff9115ba307d18ad5500f3.zip]
+aws_s3_bucket_lifecycle_configuration.ml: Refreshing state... [id=tender-radar-ml-024196520992]
 aws_lambda_function.prep: Refreshing state... [id=tender-radar-prep]
+aws_lambda_function.ask: Refreshing state... [id=tender-radar-ask]
 aws_lambda_function_url.ask: Refreshing state... [id=tender-radar-ask]
 
 Terraform used the selected providers to generate the following execution
@@ -55,9 +55,9 @@ Terraform will perform the following actions:
   # aws_lambda_function.ask will be updated in-place
   ~ resource "aws_lambda_function" "ask" {
         id                             = "tender-radar-ask"
-      ~ last_modified                  = "2026-12-10T19:16:09.000+0000" -> (known after apply)
-      ~ s3_key                         = "lambda/ask-384b30b9417612658dab7de10d6d077779138df61196d90f0f54edffd35b29c2.zip" -> "lambda/ask-c89604157434bbe7a20865eaf44901ca47a5ec8f4fff9115ba307d18ad5500f3.zip"
-      ~ source_code_hash               = "OEswuUF2EmWNq33hDW0Hd3kTjfYRltkPD1Tt/9NbKcI=" -> "yJYEFXQ0u+eiCGXq9EkBykel7I9P/5EVujB9GK1VAPM="
+      ~ last_modified                  = "2026-12-10T19:34:24.000+0000" -> (known after apply)
+      ~ s3_key                         = "lambda/ask-c89604157434bbe7a20865eaf44901ca47a5ec8f4fff9115ba307d18ad5500f3.zip" -> "lambda/ask-666828e8f77b239640acad73e1023f9d354413fd441e906356048ddfce98d091.zip"
+      ~ source_code_hash               = "yJYEFXQ0u+eiCGXq9EkBykel7I9P/5EVujB9GK1VAPM=" -> "Zmgo6Pd7I5ZArK1z4QI/nTVEE/1EHpBjVgSN386Y0JE="
         tags                           = {}
         # (30 unchanged attributes hidden)
 
@@ -67,9 +67,9 @@ Terraform will perform the following actions:
   # aws_lambda_function.prep will be updated in-place
   ~ resource "aws_lambda_function" "prep" {
         id                             = "tender-radar-prep"
-      ~ last_modified                  = "2026-12-10T19:16:08.000+0000" -> (known after apply)
-      ~ s3_key                         = "lambda/prep-051e3ecb0cb86f31fc7fc0979a0711d3ddd8011b22d8afd86a637157dfff3803.zip" -> "lambda/prep-17b60880765a5015b3c5b5938417635021f281950a9325ab19ac9c9e131f3c1d.zip"
-      ~ source_code_hash               = "BR4+ywy4bzH8f8CXmgcR093YARsi2K/YamNxV9//OAM=" -> "F7YIgHZaUBWzxbWThBdjUCHygZUKkyWrGaycnhMfPB0="
+      ~ last_modified                  = "2026-12-10T19:34:23.000+0000" -> (known after apply)
+      ~ s3_key                         = "lambda/prep-17b60880765a5015b3c5b5938417635021f281950a9325ab19ac9c9e131f3c1d.zip" -> "lambda/prep-c4cba18a9299d66bfef03796cb6194ba98526297b42aed2d1d71779d8e9ceb73.zip"
+      ~ source_code_hash               = "F7YIgHZaUBWzxbWThBdjUCHygZUKkyWrGaycnhMfPB0=" -> "xMuhipKZ1mv+8DeWy2GUuphSYpe0Ku0tHXF3nY6c63M="
         tags                           = {}
         # (30 unchanged attributes hidden)
 
@@ -79,7 +79,7 @@ Terraform will perform the following actions:
   # aws_s3_object.ask_package must be replaced
 -/+ resource "aws_s3_object" "ask_package" {
       + acl                                   = (known after apply)
-      ~ arn                                   = "arn:aws:s3:::tender-radar-ml-024196520992/lambda/ask-384b30b9417612658dab7de10d6d077779138df61196d90f0f54edffd35b29c2.zip" -> (known after apply)
+      ~ arn                                   = "arn:aws:s3:::tender-radar-ml-024196520992/lambda/ask-c89604157434bbe7a20865eaf44901ca47a5ec8f4fff9115ba307d18ad5500f3.zip" -> (known after apply)
       ~ bucket_key_enabled                    = false -> (known after apply)
       + checksum_crc32                        = (known after apply)
       + checksum_crc32c                       = (known after apply)
@@ -87,9 +87,9 @@ Terraform will perform the following actions:
       + checksum_sha1                         = (known after apply)
       + checksum_sha256                       = (known after apply)
       ~ content_type                          = "binary/octet-stream" -> (known after apply)
-      ~ etag                                  = "92c56f14142447aa158e2bfd5368d1b8-7" -> (known after apply)
-      ~ id                                    = "tender-radar-ml-024196520992/lambda/ask-384b30b9417612658dab7de10d6d077779138df61196d90f0f54edffd35b29c2.zip" -> (known after apply)
-      ~ key                                   = "lambda/ask-384b30b9417612658dab7de10d6d077779138df61196d90f0f54edffd35b29c2.zip" -> "lambda/ask-c89604157434bbe7a20865eaf44901ca47a5ec8f4fff9115ba307d18ad5500f3.zip" # forces replacement
+      ~ etag                                  = "0a91a65b8b8f7aa398bacf1a7d5b8d98-7" -> (known after apply)
+      ~ id                                    = "tender-radar-ml-024196520992/lambda/ask-c89604157434bbe7a20865eaf44901ca47a5ec8f4fff9115ba307d18ad5500f3.zip" -> (known after apply)
+      ~ key                                   = "lambda/ask-c89604157434bbe7a20865eaf44901ca47a5ec8f4fff9115ba307d18ad5500f3.zip" -> "lambda/ask-666828e8f77b239640acad73e1023f9d354413fd441e906356048ddfce98d091.zip" # forces replacement
       + kms_key_id                            = (known after apply)
       - metadata                              = {} -> null
       + object_lock_event_hold                = (known after apply)
@@ -106,7 +106,7 @@ Terraform will perform the following actions:
   # aws_s3_object.prep_package must be replaced
 -/+ resource "aws_s3_object" "prep_package" {
       + acl                                   = (known after apply)
-      ~ arn                                   = "arn:aws:s3:::tender-radar-ml-024196520992/lambda/prep-051e3ecb0cb86f31fc7fc0979a0711d3ddd8011b22d8afd86a637157dfff3803.zip" -> (known after apply)
+      ~ arn                                   = "arn:aws:s3:::tender-radar-ml-024196520992/lambda/prep-17b60880765a5015b3c5b5938417635021f281950a9325ab19ac9c9e131f3c1d.zip" -> (known after apply)
       ~ bucket_key_enabled                    = false -> (known after apply)
       + checksum_crc32                        = (known after apply)
       + checksum_crc32c                       = (known after apply)
@@ -114,9 +114,9 @@ Terraform will perform the following actions:
       + checksum_sha1                         = (known after apply)
       + checksum_sha256                       = (known after apply)
       ~ content_type                          = "binary/octet-stream" -> (known after apply)
-      ~ etag                                  = "a1d40795c5306b7ecd2a77d4f9741a7c-3" -> (known after apply)
-      ~ id                                    = "tender-radar-ml-024196520992/lambda/prep-051e3ecb0cb86f31fc7fc0979a0711d3ddd8011b22d8afd86a637157dfff3803.zip" -> (known after apply)
-      ~ key                                   = "lambda/prep-051e3ecb0cb86f31fc7fc0979a0711d3ddd8011b22d8afd86a637157dfff3803.zip" -> "lambda/prep-17b60880765a5015b3c5b5938417635021f281950a9325ab19ac9c9e131f3c1d.zip" # forces replacement
+      ~ etag                                  = "f4fe1fba069cc641e92115eab4158f1f-3" -> (known after apply)
+      ~ id                                    = "tender-radar-ml-024196520992/lambda/prep-17b60880765a5015b3c5b5938417635021f281950a9325ab19ac9c9e131f3c1d.zip" -> (known after apply)
+      ~ key                                   = "lambda/prep-17b60880765a5015b3c5b5938417635021f281950a9325ab19ac9c9e131f3c1d.zip" -> "lambda/prep-c4cba18a9299d66bfef03796cb6194ba98526297b42aed2d1d71779d8e9ceb73.zip" # forces replacement
       + kms_key_id                            = (known after apply)
       - metadata                              = {} -> null
       + object_lock_event_hold                = (known after apply)
@@ -139,18 +139,18 @@ Saved the plan to: tfplan
 To perform exactly these actions, run the following command to apply:
     terraform apply "tfplan"
 Releasing state lock. This may take a few moments...
-aws_s3_object.prep_package: Destroying... [id=tender-radar-ml-024196520992/lambda/prep-051e3ecb0cb86f31fc7fc0979a0711d3ddd8011b22d8afd86a637157dfff3803.zip]
-aws_s3_object.ask_package: Destroying... [id=tender-radar-ml-024196520992/lambda/ask-384b30b9417612658dab7de10d6d077779138df61196d90f0f54edffd35b29c2.zip]
-aws_s3_object.ask_package: Destruction complete after 0s
+aws_s3_object.ask_package: Destroying... [id=tender-radar-ml-024196520992/lambda/ask-c89604157434bbe7a20865eaf44901ca47a5ec8f4fff9115ba307d18ad5500f3.zip]
+aws_s3_object.prep_package: Destroying... [id=tender-radar-ml-024196520992/lambda/prep-17b60880765a5015b3c5b5938417635021f281950a9325ab19ac9c9e131f3c1d.zip]
 aws_s3_object.prep_package: Destruction complete after 0s
+aws_s3_object.ask_package: Destruction complete after 0s
 aws_s3_object.prep_package: Creating...
 aws_s3_object.ask_package: Creating...
-aws_s3_object.prep_package: Creation complete after 2s [id=tender-radar-ml-024196520992/lambda/prep-17b60880765a5015b3c5b5938417635021f281950a9325ab19ac9c9e131f3c1d.zip]
-aws_lambda_function.prep: Modifying... [id=tender-radar-prep]
-aws_s3_object.ask_package: Creation complete after 3s [id=tender-radar-ml-024196520992/lambda/ask-c89604157434bbe7a20865eaf44901ca47a5ec8f4fff9115ba307d18ad5500f3.zip]
+aws_s3_object.ask_package: Creation complete after 3s [id=tender-radar-ml-024196520992/lambda/ask-666828e8f77b239640acad73e1023f9d354413fd441e906356048ddfce98d091.zip]
 aws_lambda_function.ask: Modifying... [id=tender-radar-ask]
+aws_s3_object.prep_package: Creation complete after 3s [id=tender-radar-ml-024196520992/lambda/prep-c4cba18a9299d66bfef03796cb6194ba98526297b42aed2d1d71779d8e9ceb73.zip]
+aws_lambda_function.prep: Modifying... [id=tender-radar-prep]
 aws_lambda_function.prep: Modifications complete after 7s [id=tender-radar-prep]
-aws_lambda_function.ask: Modifications complete after 7s [id=tender-radar-ask]
+aws_lambda_function.ask: Modifications complete after 8s [id=tender-radar-ask]
 
 Apply complete! Resources: 2 added, 2 changed, 2 destroyed.
 

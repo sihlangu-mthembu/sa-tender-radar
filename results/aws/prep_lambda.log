@@ -1,46 +1,3 @@
-2026-12-10T19:00:39 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:eu-north-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
-2026-12-10T19:00:40 START RequestId: f2262b8b-6cfd-4c34-b97a-e6ad592d8bc2 Version: $LATEST
-2026-12-10T19:01:11 TLS: 'default' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:01:41 TLS: 'tls1.2' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:02:11 TLS: 'legacy-renegotiation' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:02:41 TLS: 'tls1.2+legacy' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:03:11 TLS: 'tls1.2+legacy+seclevel1' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:03:11 [ERROR] RuntimeError: No TLS setting reaches the eTenders API from here; see the log
-Traceback (most recent call last):
-  File "/var/task/prep_handler.py", line 96, in handler
-    raise RuntimeError("No TLS setting reaches the eTenders API from here; see the log")
-2026-12-10T19:03:11 END RequestId: f2262b8b-6cfd-4c34-b97a-e6ad592d8bc2
-2026-12-10T19:03:11 REPORT RequestId: f2262b8b-6cfd-4c34-b97a-e6ad592d8bc2	Duration: 151580.51 ms	Billed Duration: 152568 ms	Memory Size: 2048 MB	Max Memory Used: 103 MB	Init Duration: 987.22 ms
-2026-12-10T19:05:39 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:eu-north-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
-2026-12-10T19:05:40 START RequestId: 5e1f4ea3-41e8-4d8d-b38c-1c12abb412de Version: $LATEST
-2026-12-10T19:06:11 TLS: 'default' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:06:41 TLS: 'tls1.2' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:07:11 TLS: 'legacy-renegotiation' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:07:41 TLS: 'tls1.2+legacy' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:08:12 TLS: 'tls1.2+legacy+seclevel1' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:08:12 [ERROR] RuntimeError: No TLS setting reaches the eTenders API from here; see the log
-Traceback (most recent call last):
-  File "/var/task/prep_handler.py", line 96, in handler
-    raise RuntimeError("No TLS setting reaches the eTenders API from here; see the log")
-2026-12-10T19:08:12 END RequestId: 5e1f4ea3-41e8-4d8d-b38c-1c12abb412de
-2026-12-10T19:08:12 REPORT RequestId: 5e1f4ea3-41e8-4d8d-b38c-1c12abb412de	Duration: 151391.12 ms	Billed Duration: 152588 ms	Memory Size: 2048 MB	Max Memory Used: 103 MB	Init Duration: 1196.01 ms
-2026-12-10T19:11:49 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:eu-north-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
-2026-12-10T19:11:50 START RequestId: b25f0a63-527d-49b3-ae80-0d2488fb5249 Version: $LATEST
-2026-12-10T19:12:20 TLS: 'default' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:12:50 TLS: 'tls1.2' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:13:21 TLS: 'legacy-renegotiation' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:13:51 TLS: 'tls1.2+legacy' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:14:21 TLS: 'tls1.2+legacy+seclevel1' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:14:21 [ERROR] RuntimeError: No TLS setting reaches the eTenders API from here; see the log
-Traceback (most recent call last):
-  File "/var/task/prep_handler.py", line 96, in handler
-    raise RuntimeError("No TLS setting reaches the eTenders API from here; see the log")
-2026-12-10T19:14:21 END RequestId: b25f0a63-527d-49b3-ae80-0d2488fb5249
-2026-12-10T19:14:21 REPORT RequestId: b25f0a63-527d-49b3-ae80-0d2488fb5249	Duration: 151392.99 ms	Billed Duration: 152343 ms	Memory Size: 2048 MB	Max Memory Used: 103 MB	Init Duration: 949.18 ms
-2026-12-10T19:16:56 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:eu-north-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
-2026-12-10T19:16:57 START RequestId: b9ebaa3c-522a-413e-9ec2-2c9034f06a03 Version: $LATEST
-2026-12-10T19:17:28 TLS: 'default' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
-2026-12-10T19:17:58 TLS: 'tls1.2' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
 2026-12-10T19:18:29 TLS: 'legacy-renegotiation' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
 2026-12-10T19:18:59 TLS: 'tls1.2+legacy' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
 2026-12-10T19:19:29 TLS: 'tls1.2+legacy+seclevel1' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
@@ -56,3 +13,16 @@ Traceback (most recent call last):
 2026-12-10T19:36:08 TLS: 'tls1.2' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
 2026-12-10T19:36:38 TLS: 'legacy-renegotiation' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
 2026-12-10T19:37:08 TLS: 'tls1.2+legacy' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:37:38 TLS: 'tls1.2+legacy+seclevel1' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:37:38 [ERROR] RuntimeError: No TLS setting reaches the eTenders API from here; see the log
+Traceback (most recent call last):
+  File "/var/task/prep_handler.py", line 96, in handler
+    raise RuntimeError("No TLS setting reaches the eTenders API from here; see the log")
+2026-12-10T19:37:38 END RequestId: 9bef0e6f-265d-4aa3-98b9-7de88c6fc3e7
+2026-12-10T19:37:38 REPORT RequestId: 9bef0e6f-265d-4aa3-98b9-7de88c6fc3e7	Duration: 151350.98 ms	Billed Duration: 152194 ms	Memory Size: 2048 MB	Max Memory Used: 103 MB	Init Duration: 842.23 ms
+2026-12-10T19:55:27 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:eu-north-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+2026-12-10T19:55:28 START RequestId: 818b12d1-edea-466a-8a81-5ce365849776 Version: $LATEST
+2026-12-10T19:55:58 TLS: 'default' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:56:29 TLS: 'tls1.2' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:56:59 TLS: 'legacy-renegotiation' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
+2026-12-10T19:57:29 TLS: 'tls1.2+legacy' failed: URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
