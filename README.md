@@ -139,6 +139,86 @@ or "Which documents must be submitted?" from the PDFs attached to each tender, w
 - **Deploy:** `bash cloud/tender-qa/deploy.sh` in AWS CloudShell (SAM stack `tender-qa`; asks for the Gemini key hidden and
   stores it as an encrypted SSM parameter).
 
+## AWS build: Terraform, Bedrock agent (Strands + S3 Vectors), SageMaker pipeline
+
+Everything below is deployed by [`aws.yml`](.github/workflows/aws.yml) from GitHub Actions through **OIDC**: no AWS keys
+are stored anywhere ([`aws/bootstrap.sh`](aws/bootstrap.sh) creates the role once, scoped to `tender-radar-*` resources).
+All resources are in **eu-north-1** (Stockholm), the only region the AWS organisation's SCP allows for S3 and SageMaker.
+
+```
+GitHub Actions (OIDC) ──► Terraform (infra/) ──► S3 bucket · IAM roles · Lambda ×2 · Lambda URL (IAM auth)
+                                                 · SageMaker model registry · $5 budget alarm
+                     ├──► Bedrock job:   DynamoDB listings ─► Titan embeddings ─► S3 Vectors index
+                     │                   Strands agent (Nova Lite) ─► tools ─► cited answer ─► code checks citations
+                     └──► SageMaker job: export ─► Train ─► Evaluate ─► Quality gate ─► Register ─► Score
+```
+
+**Infrastructure as code ([`infra/`](infra/)).** Terraform (AWS provider 6, S3 backend with native locking) owns the ML
+bucket (public access blocked, 30-day expiry on run data), least-privilege roles, both Lambdas, the model package
+group and a **$5/month budget** that emails at 50% actual and 100% forecast. The Q&A Lambda's URL uses **AWS_IAM auth**:
+a public URL would let anyone spend Bedrock credits.
+
+**Bedrock agent ([`bedrock/`](bedrock/)).** A **Strands Agents** agent on **Amazon Nova Lite** with four tools:
+vector search over **Amazon S3 Vectors** (Titan Text Embeddings V2, 1,024 dimensions), an exact reference-number
+lookup, a listing lookup and a buyer's recent tenders (DynamoDB). Code, not the model, checks the answer: every
+`[passage id]` it cites must be a passage a tool returned in that conversation, otherwise the answer is marked
+ungrounded. Tool calls are capped at 6 per question.
+
+**Test: listings, answers checked by code** ([`eval_listings.py`](bedrock/eval_listings.py), results in
+[`results/bedrock_listings_eval.json`](results/bedrock_listings_eval.json)). 540 listings published in the past week
+are indexed; questions are built from the records, so the right answer is known exactly (a tender's closing date, the
+buyer behind a reference number), plus 10 questions about tenders that don't exist. No model grades the answers.
+
+| 30 answerable + 10 made-up questions, 540 listings | Run 9 (first) | Run 10 | Run 11 | Run 12 |
+|---|---|---|---|---|
+| Correct answers | 17% | 83% | 93% | **93%** (28/30) |
+| Made-up tenders refused | 10% | 100% | 100% | **100%** (10/10) |
+| Citations that point to a passage the agent saw | 95% | 100% | 100% | **100%** |
+| Most tool calls in one answer | | | 83 | **2** |
+
+What changed between runs, each found by the test:
+- **Run 9 → 10:** the system prompt contained an example passage id, and Nova cited it as a source for a made-up
+  tender. Removed it; widened the refusal check; set the relevance cut-off from measured distances (right tenders up to
+  0.63, nearest passage to a made-up question 0.40, so distance alone cannot separate them: the model refuses, and the
+  citation check backs it up).
+- **Run 10 → 11:** all remaining misses were reference numbers ("RFQ-HO-1877"): embeddings do not match codes. Added an
+  exact-match lookup tool (keyword + vector, the usual hybrid fix). Buyer questions: 67% → 93%.
+- **Run 11 → 12:** one made-up question made the agent search 83 times (3.5M input tokens). Capped tool calls at 6;
+  the whole 40-question run went from 3.6M to 101k input tokens with the same accuracy.
+
+Remaining misses in run 12: one reference the exact lookup did not match, and one answer cut off at the output-token
+limit (counted as wrong). 6 of the 28 correct answers came from the lookup tools without a passage id in the answer,
+so the stricter "grounded" score is 83%.
+
+**The PDF benchmark.** [`eval_bedrock.py`](bedrock/eval_bedrock.py) re-scores the Bedrock stack on the *same* 45
+tenders, passages and questions as the Gemini/pgvector version above, for a like-for-like comparison. It needs the
+eTenders API to download the PDFs, and on 10 Dec 2026 that API stopped completing TLS handshakes from GitHub, from AWS
+and from a browser in South Africa. A Lambda ([`prep_handler.py`](bedrock/prep_handler.py)) reads the documents
+inside AWS in parallel when the API is up; the workflow runs the benchmark automatically once it has them.
+Not yet scored.
+
+**SageMaker pipeline ([`ml/`](ml/)).** Predicts a tender's eTenders category (Goods, Services, Works, Consultancy)
+from its title and description, and flags tenders whose text points to a different category than the buyer chose.
+- Data: 798 listings from DynamoDB (28 Nov–10 Dec 2026); **time-based split**: the newest days are the test set (147),
+  so the model is tested on tenders published after the ones it learned from.
+- Steps: **Train** (TF-IDF + logistic regression, scikit-learn container) → **Evaluate** → **Quality gate** (macro F1
+  ≥ 0.5 *and* better than always guessing "Services") → **Register** in the model registry as *PendingManualApproval*
+  → **Score** the last 7 days. Fail the gate and nothing is registered.
+- Result: accuracy **76.9%** vs 67.3% for always guessing the commonest class; macro F1 **0.58**. Gate passed;
+  model version registered for a person to approve. **7 of 408** recent tenders flagged (≥ 0.8 confidence), e.g.
+  "Supply and delivery of inventory items" filed as Works (construction) → [`results/miscategorised_tenders.json`](results/miscategorised_tenders.json).
+- The account's quota is 0 for every SageMaker **training** instance type tried (13 types, probed before each run), so
+  the Train step runs as a **processing job** on ml.t3.medium with the same code, writing the model in the
+  training-job layout. A quota increase switches it back to a training job with no code change.
+
+**Cost.** Credits only. Each full run: about 3–5 minutes of ml.t3.medium per pipeline step, 540 Titan
+embeddings and about 100k Nova Lite input tokens for the 40-question test.
+
+**Honest limits.** The listings test checks two kinds of fact (closing date, buyer), on 40 questions. The PDF
+benchmark is pending the eTenders outage. The category labels are the buyers' own choices, which are sometimes wrong,
+and the classes are imbalanced (541 of 774 are Services). Built with AI assistance (Claude); every number comes from
+the committed results files.
+
 ## Files
 | File | What it is |
 |---|---|
@@ -148,6 +228,10 @@ or "Which documents must be submitted?" from the PDFs attached to each tender, w
 | `taxonomy.json` | The classification taxonomy (provinces, buyer types, industries, CIDB, flags) |
 | `code/normalize-and-classify.js` | Platform-neutral version of the classifier (e.g. for an n8n Code node) |
 | `cloud/` | Serverless API versions for Azure Functions and AWS Lambda (see above) |
+| `infra/` | Terraform for the AWS build (bucket, roles, Lambdas, model registry, budget) |
+| `bedrock/` | Strands agent on Bedrock, S3 Vectors index, listings test, PDF benchmark, document-reader Lambda |
+| `ml/` | SageMaker pipeline: export, train, evaluate, quality gate, register, score |
+| `aws/bootstrap.sh` | One-time CloudShell setup: GitHub OIDC role, Terraform state bucket |
 | `LOOM-SCRIPT.md` | Script for the demo video |
 | `docs/demo.mp4` | 2-minute captioned demo video |
 
