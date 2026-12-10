@@ -1,0 +1,120 @@
+"""Tender Q&A as a Strands agent on Amazon Bedrock.
+
+The model (Amazon Nova Lite) decides which tools to call; plain code then checks the answer:
+every citation must be a passage a tool actually returned in this conversation, or the answer is marked ungrounded.
+
+Tools
+  search_tender_documents  semantic search over tender PDFs (S3 Vectors), optionally within one tender
+  get_tender               the listing facts Tender Radar saved for one tender (DynamoDB)
+  buyer_history            what one buyer has published recently (DynamoDB)
+"""
+import os
+import re
+import time
+
+import boto3
+from strands import Agent, tool
+from strands.models import BedrockModel
+
+from . import vectors
+
+MODEL_ID = os.environ.get("MODEL_ID", "eu.amazon.nova-lite-v1:0")
+TENDERS_TABLE = os.environ.get("TENDERS_TABLE", "tender-radar-tenders")
+TENDERS_REGION = os.environ.get("TENDERS_REGION", "eu-north-1")
+NOT_FOUND = "I couldn't find that in the tender documents I've read."
+CITE = re.compile(r"\[([^\[\]\s]+:\d+)\]")
+
+SYSTEM = f"""You help a South African supplier decide whether and how to bid on public tenders.
+Use the tools to find facts; answer ONLY from what the tools return.
+- Cite every fact from a document with its passage id in square brackets, exactly as given, like [ocds-9t57fa-180574:3].
+- Give dates, amounts, CIDB grades and document names exactly as written.
+- If the passages are about a different tender than the one asked about, or do not contain the answer,
+  reply exactly: "{NOT_FOUND}"
+- Be brief: at most 4 sentences or 5 bullet points."""
+
+
+def _table():
+    return boto3.resource("dynamodb", region_name=TENDERS_REGION).Table(TENDERS_TABLE)
+
+
+def _scan(field, value, limit=20):
+    from boto3.dynamodb.conditions import Attr
+    cond = Attr(field).eq(value) if field == "ocid" else Attr(field).contains(value)
+    items, kw = [], {"FilterExpression": cond}
+    while len(items) < limit:
+        page = _table().scan(**kw)
+        items += page.get("Items", [])
+        if "LastEvaluatedKey" not in page:
+            break
+        kw["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+    return items[:limit]
+
+
+def ask(question: str, ocid: str = "") -> dict:
+    """Answer one question. Returns answer, sources (validated citations), retrieved passages, tool calls, grounded."""
+    seen, calls = {}, []
+
+    @tool
+    def search_tender_documents(query: str, tender_ocid: str = "") -> str:
+        """Search the tender documents (PDF passages). Pass tender_ocid to search only one tender.
+
+        Args:
+            query: what to look for, in plain words
+            tender_ocid: optional OCDS id of one tender, e.g. ocds-9t57fa-180574
+        """
+        hits = [h for h in vectors.search(query, tender_ocid or ocid) if h["distance"] <= vectors.MAX_DISTANCE]
+        calls.append({"tool": "search_tender_documents", "query": query, "hits": len(hits)})
+        for h in hits:
+            seen[h["chunk_id"]] = h
+        if not hits:
+            return "No relevant passages."
+        return "\n\n".join(f"[{h['chunk_id']}] ({h.get('doc','')}, page {h.get('page')})\n{h.get('text','')}" for h in hits)
+
+    @tool
+    def get_tender(tender_ocid: str) -> str:
+        """Listing facts saved for one tender: title, buyer, closing date, briefing, CIDB grade, value band.
+
+        Args:
+            tender_ocid: OCDS id of the tender
+        """
+        calls.append({"tool": "get_tender", "ocid": tender_ocid})
+        items = _scan("ocid", tender_ocid, limit=1)
+        if not items:
+            return "No listing saved for that tender."
+        keep = ("title", "buyer", "reference", "closing_date", "briefing_compulsory", "briefing_date", "briefing_venue",
+                "cidb_grade", "value_band", "province", "procurement_category")
+        return "\n".join(f"{k}: {items[0][k]}" for k in keep if k in items[0])
+
+    @tool
+    def buyer_history(buyer: str) -> str:
+        """Tenders a buyer published recently (title, category, closing date).
+
+        Args:
+            buyer: the buyer's name, or part of it
+        """
+        calls.append({"tool": "buyer_history", "buyer": buyer})
+        items = _scan("buyer", buyer, limit=15)
+        if not items:
+            return "No saved tenders from that buyer."
+        return "\n".join(f"- {i.get('day','')}: {i.get('title','')} ({i.get('procurement_category','')}, closes {i.get('closing_date','')})"
+                         for i in items)
+
+    agent = Agent(model=BedrockModel(model_id=MODEL_ID, region_name=vectors.REGION, temperature=0.1, max_tokens=700),
+                  system_prompt=SYSTEM, tools=[search_tender_documents, get_tender, buyer_history], callback_handler=None)
+    prompt = question if not ocid else f"{question}\n(The question is about tender {ocid}.)"
+    t0 = time.time()
+    result = agent(prompt)
+    answer = str(result).strip()
+    cited = CITE.findall(answer)
+    valid = [c for c in cited if c in seen]
+    refused = NOT_FOUND.lower()[:30] in answer.lower()
+    usage = {}
+    try:
+        usage = dict(result.metrics.accumulated_usage)
+    except Exception:
+        pass
+    return {"answer": answer, "refused": refused,
+            "sources": [{k: seen[c].get(k) for k in ("chunk_id", "ocid", "doc", "page", "url")} for c in dict.fromkeys(valid)],
+            "invalid_citations": [c for c in cited if c not in seen],
+            "grounded": refused or (bool(cited) and len(valid) == len(cited)),
+            "retrieved": list(seen.values()), "tool_calls": calls, "seconds": round(time.time() - t0, 1), "usage": usage}

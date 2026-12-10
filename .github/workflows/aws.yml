@@ -1,0 +1,125 @@
+name: aws
+# Terraform (infra/), then the Bedrock Q&A benchmark and the SageMaker pipeline, all through GitHub OIDC:
+# no AWS keys are stored anywhere (see aws/bootstrap.sh for the role). Results are committed to results/.
+on:
+  push:
+    branches: [main]
+    paths: ["infra/**", "bedrock/**", "ml/**", ".github/workflows/aws.yml", "aws/run-*"]
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: write
+concurrency: { group: aws, cancel-in-progress: false }
+env:
+  AWS_REGION: eu-central-1
+  ROLE_ARN: arn:aws:iam::024196520992:role/tender-radar-aws-github
+  TF_STATE_BUCKET: tender-radar-tfstate-024196520992
+  PYTHONUNBUFFERED: "1"
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      ml_bucket: ${{ steps.out.outputs.ml_bucket }}
+      sagemaker_role: ${{ steps.out.outputs.sagemaker_role }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build the Q&A agent package (Strands + boto3 for Lambda, python3.12 x86_64)
+        run: |
+          mkdir -p build/pkg results/aws
+          pip install -q -r bedrock/requirements.txt -t build/pkg --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.12
+          cp -r bedrock/handler.py bedrock/tenderqa_bedrock build/pkg/
+          (cd build/pkg && zip -qr9 ../ask.zip . -x '*/__pycache__/*')
+          ls -la build/ask.zip
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: { role-to-assume: "${{ env.ROLE_ARN }}", aws-region: "${{ env.AWS_REGION }}" }
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: "1.11.4", terraform_wrapper: false }
+      - name: Terraform init, validate, plan, apply
+        working-directory: infra
+        run: |
+          set -o pipefail
+          terraform init -input=false -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="key=tender-radar/terraform.tfstate" \
+            -backend-config="region=$AWS_REGION" -backend-config="use_lockfile=true" 2>&1 | tee ../results/aws/terraform.log
+          terraform validate 2>&1 | tee -a ../results/aws/terraform.log
+          terraform plan -input=false -out=tfplan -no-color 2>&1 | tee -a ../results/aws/terraform.log
+          terraform apply -input=false -auto-approve -no-color tfplan 2>&1 | tee -a ../results/aws/terraform.log
+      - id: out
+        working-directory: infra
+        run: |
+          terraform output -json > ../results/aws/terraform_outputs.json
+          echo "ml_bucket=$(terraform output -raw ml_bucket)" >> "$GITHUB_OUTPUT"
+          echo "sagemaker_role=$(terraform output -raw sagemaker_role_arn)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: terraform, path: results/ }
+
+  bedrock:
+    needs: terraform
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r bedrock/requirements.txt langchain-core==1.9.1 langchain-text-splitters==1.2.0 pypdf==7.2.0
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: { role-to-assume: "${{ env.ROLE_ARN }}", aws-region: "${{ env.AWS_REGION }}" }
+      - name: Benchmark on the saved test set (same tenders, passages and questions as the Gemini/pgvector run)
+        run: |
+          mkdir -p results/aws
+          set -o pipefail
+          python bedrock/eval_bedrock.py 2026-11-30 2026-12-04 45 2>&1 | tee results/aws/bedrock.log
+      - name: Smoke-test the deployed Lambda
+        if: always()
+        run: |
+          aws lambda invoke --function-name tender-radar-ask --cli-binary-format raw-in-base64-out \
+            --payload '{"question": "Which tenders require a compulsory briefing session, and when is it?"}' results/aws/lambda_smoke.json
+          python -c "import json;r=json.load(open('results/aws/lambda_smoke.json'));print(json.dumps(json.loads(r['body']),indent=1)[:2000])"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: bedrock, path: results/ }
+
+  sagemaker:
+    needs: terraform
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r ml/requirements.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: { role-to-assume: "${{ env.ROLE_ARN }}", aws-region: "${{ env.AWS_REGION }}" }
+      - name: Export tenders, run the pipeline
+        run: |
+          mkdir -p results/aws
+          set -o pipefail
+          RUN_ID=$(date -u +%Y%m%dT%H%M%S)
+          python ml/export.py "s3://${{ needs.terraform.outputs.ml_bucket }}/runs/$RUN_ID/data" 2>&1 | tee results/aws/sagemaker.log
+          python ml/pipeline.py "${{ needs.terraform.outputs.ml_bucket }}" "${{ needs.terraform.outputs.sagemaker_role }}" "$RUN_ID" 2>&1 | tee -a results/aws/sagemaker.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sagemaker, path: results/ }
+
+  save:
+    needs: [terraform, bedrock, sagemaker]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+      - name: Commit results
+        run: |
+          mkdir -p results/aws
+          for a in artifacts/*; do cp -r "$a"/. results/ 2>/dev/null || true; done
+          # logs: keep the tail only
+          for f in results/aws/*.log; do [ -f "$f" ] && tail -n 250 "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
+          echo '{"terraform": "${{ needs.terraform.result }}", "bedrock": "${{ needs.bedrock.result }}", "sagemaker": "${{ needs.sagemaker.result }}", "run": "${{ github.run_id }}"}' > results/aws/status.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/
+          git commit -q -m "AWS run results [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

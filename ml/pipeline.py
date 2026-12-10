@@ -1,0 +1,132 @@
+"""SageMaker Pipeline: train -> evaluate -> gate -> register (model registry) -> score recent tenders.
+
+    Train (sklearn container) ─► Evaluate on newest tenders ─► Gate: macro F1 >= 0.5 and beats the majority baseline
+                                                                   ├─ pass ─► Register (PendingManualApproval) ─► Score recent tenders
+                                                                   └─ fail ─► Fail step (nothing registered)
+
+Run from GitHub Actions: python ml/pipeline.py <ml_bucket> <sagemaker_role_arn> <run_id>
+Writes results/sagemaker.json and results/miscategorised_tenders.json.
+"""
+import json
+import os
+import sys
+import time
+
+import boto3
+from sagemaker.inputs import TrainingInput
+from sagemaker.model_metrics import MetricsSource, ModelMetrics
+from sagemaker.processing import ProcessingInput, ProcessingOutput
+from sagemaker.sklearn.estimator import SKLearn
+from sagemaker.sklearn.model import SKLearnModel
+from sagemaker.sklearn.processing import SKLearnProcessor
+from sagemaker.workflow.condition_step import ConditionStep
+from sagemaker.workflow.conditions import ConditionGreaterThan, ConditionGreaterThanOrEqualTo
+from sagemaker.workflow.fail_step import FailStep
+from sagemaker.workflow.functions import Join, JsonGet
+from sagemaker.workflow.model_step import ModelStep
+from sagemaker.workflow.parameters import ParameterString
+from sagemaker.workflow.pipeline import Pipeline
+from sagemaker.workflow.pipeline_context import PipelineSession
+from sagemaker.workflow.properties import PropertyFile
+from sagemaker.workflow.steps import ProcessingStep, TrainingStep
+
+BUCKET, ROLE, RUN_ID = sys.argv[1], sys.argv[2], sys.argv[3]
+REGION = os.environ.get("AWS_REGION", "eu-central-1")
+GROUP = os.environ.get("MODEL_PACKAGE_GROUP", "tender-radar-category")
+MIN_MACRO_F1 = float(os.environ.get("MIN_MACRO_F1", "0.5"))
+SK = "1.2-1"
+CODE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "code")
+
+session = PipelineSession(boto_session=boto3.Session(region_name=REGION), default_bucket=BUCKET,
+                          default_bucket_prefix="sagemaker")
+run_uri = ParameterString(name="RunUri")
+data = lambda name: Join(on="/", values=[run_uri, "data", name])  # noqa: E731
+
+est = SKLearn(entry_point="train.py", source_dir=CODE, framework_version=SK, py_version="py3", role=ROLE,
+              instance_type="ml.m5.large", instance_count=1, sagemaker_session=session,
+              output_path=f"s3://{BUCKET}/models", hyperparameters={"c": 4.0}, max_run=1800)
+step_train = TrainingStep(name="Train", step_args=est.fit({"train": TrainingInput(data("train"), content_type="text/csv")}))
+
+proc = SKLearnProcessor(framework_version=SK, role=ROLE, instance_type="ml.t3.medium", instance_count=1,
+                        sagemaker_session=session, max_runtime_in_seconds=1200)
+report = PropertyFile(name="Evaluation", output_name="evaluation", path="evaluation.json")
+model_uri = step_train.properties.ModelArtifacts.S3ModelArtifacts
+step_eval = ProcessingStep(
+    name="Evaluate",
+    step_args=proc.run(code=os.path.join(CODE, "evaluate.py"),
+                       inputs=[ProcessingInput(model_uri, "/opt/ml/processing/model"),
+                               ProcessingInput(data("train"), "/opt/ml/processing/train"),
+                               ProcessingInput(data("test"), "/opt/ml/processing/test")],
+                       outputs=[ProcessingOutput(output_name="evaluation", source="/opt/ml/processing/evaluation",
+                                                 destination=Join(on="/", values=[run_uri, "evaluation"]))]),
+    property_files=[report])
+
+metrics = ModelMetrics(model_statistics=MetricsSource(
+    s3_uri=Join(on="/", values=[run_uri, "evaluation", "evaluation.json"]), content_type="application/json"))
+model = SKLearnModel(model_data=model_uri, role=ROLE, entry_point="train.py", source_dir=CODE, framework_version=SK,
+                     py_version="py3", sagemaker_session=session)
+step_register = ModelStep(name="Register", step_args=model.register(
+    content_types=["application/json"], response_types=["application/json"],
+    inference_instances=["ml.t2.medium", "ml.m5.large"], transform_instances=["ml.m5.large"],
+    model_package_group_name=GROUP, approval_status="PendingManualApproval", model_metrics=metrics,
+    description=f"run {RUN_ID}"))
+step_score = ProcessingStep(
+    name="ScoreRecentTenders",
+    step_args=proc.run(code=os.path.join(CODE, "score.py"),
+                       inputs=[ProcessingInput(model_uri, "/opt/ml/processing/model"),
+                               ProcessingInput(data("score"), "/opt/ml/processing/score")],
+                       outputs=[ProcessingOutput(output_name="flags", source="/opt/ml/processing/flags",
+                                                 destination=Join(on="/", values=[run_uri, "flags"]))]),
+    depends_on=[step_register])
+gate = ConditionStep(
+    name="QualityGate",
+    conditions=[ConditionGreaterThanOrEqualTo(JsonGet(step_name=step_eval.name, property_file=report,
+                                                      json_path="metrics.macro_f1"), MIN_MACRO_F1),
+                ConditionGreaterThan(JsonGet(step_name=step_eval.name, property_file=report,
+                                             json_path="metrics.lift_over_baseline"), 0.0)],
+    if_steps=[step_register, step_score],
+    else_steps=[FailStep(name="BelowQualityBar",
+                         error_message=f"Macro F1 below {MIN_MACRO_F1} or no better than always guessing the commonest "
+                                       f"category: the model was not registered.")])
+
+pipeline = Pipeline(name="tender-radar-category", parameters=[run_uri],
+                    steps=[step_train, step_eval, gate], sagemaker_session=session)
+
+if __name__ == "__main__":
+    pipeline.upsert(role_arn=ROLE, description="Tender category model: train, evaluate, gate, register, score")
+    uri = f"s3://{BUCKET}/runs/{RUN_ID}"
+    execution = pipeline.start(parameters={"RunUri": uri})
+    print("started", execution.arn)
+    try:
+        execution.wait(delay=30, max_attempts=100)
+    except Exception as e:
+        print("pipeline did not succeed:", type(e).__name__)
+    desc = execution.describe()
+    steps = [{"step": s["StepName"], "status": s["StepStatus"], "reason": s.get("FailureReason", "")[:300],
+              "seconds": round((s["EndTime"] - s["StartTime"]).total_seconds()) if s.get("EndTime") else None}
+             for s in execution.list_steps()]
+    s3 = boto3.client("s3", region_name=REGION)
+
+    def fetch(key):
+        try:
+            return json.loads(s3.get_object(Bucket=BUCKET, Key=key)["Body"].read())
+        except Exception:
+            return None
+
+    evaluation = fetch(f"runs/{RUN_ID}/evaluation/evaluation.json")
+    flags = fetch(f"runs/{RUN_ID}/flags/flags.json")
+    sm = boto3.client("sagemaker", region_name=REGION)
+    pkgs = sm.list_model_packages(ModelPackageGroupName=GROUP, SortBy="CreationTime", SortOrder="Descending",
+                                  MaxResults=1).get("ModelPackageSummaryList", [])
+    out = {"run_id": RUN_ID, "pipeline_status": desc["PipelineExecutionStatus"], "steps": list(reversed(steps)),
+           "evaluation": {k: evaluation[k] for k in ("metrics", "test_rows", "train_rows", "majority_class", "top_confusions")}
+           if evaluation else None,
+           "registered_model": {"arn": pkgs[0]["ModelPackageArn"], "status": pkgs[0]["ModelApprovalStatus"]} if pkgs else None,
+           "flagged_tenders": flags["flagged"] if flags else None, "quality_bar": {"min_macro_f1": MIN_MACRO_F1,
+                                                                                    "must_beat_majority_baseline": True},
+           "instances": {"training": "ml.m5.large", "processing": "ml.t3.medium"}, "region": REGION}
+    os.makedirs("results", exist_ok=True)
+    json.dump(out, open("results/sagemaker.json", "w"), indent=1, default=str)
+    if flags:
+        json.dump(flags, open("results/miscategorised_tenders.json", "w"), indent=1)
+    print(json.dumps(out, indent=1, default=str))

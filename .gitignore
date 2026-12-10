@@ -5,3 +5,7 @@ cloud/aws-lambda/.aws-sam/
 samconfig.toml
 cloud/tender-qa/build/
 __pycache__/
+build/
+infra/.terraform/
+infra/tfplan
+infra/.terraform.lock.hcl
