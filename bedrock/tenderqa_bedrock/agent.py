@@ -99,7 +99,8 @@ def ask(question: str, ocid: str = "") -> dict:
         return "\n".join(f"- {i.get('day','')}: {i.get('title','')} ({i.get('procurement_category','')}, closes {i.get('closing_date','')})"
                          for i in items)
 
-    agent = Agent(model=BedrockModel(model_id=MODEL_ID, region_name=vectors.REGION, temperature=0.1, max_tokens=700),
+    agent = Agent(model=BedrockModel(model_id=MODEL_ID, region_name=vectors.REGION, boto_client_config=vectors.RETRY,
+                                     temperature=0.1, max_tokens=700),
                   system_prompt=SYSTEM, tools=[search_tender_documents, get_tender, buyer_history], callback_handler=None)
     prompt = question if not ocid else f"{question}\n(The question is about tender {ocid}.)"
     t0 = time.time()

@@ -10,6 +10,10 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 
 import boto3
+from botocore.config import Config
+
+# New accounts get low Bedrock request quotas: back off and retry instead of failing a whole indexing run.
+RETRY = Config(retries={"max_attempts": 12, "mode": "adaptive"})
 
 REGION = os.environ.get("AWS_REGION", "eu-north-1")
 EMBED_MODEL = os.environ.get("EMBED_MODEL_ID", "amazon.titan-embed-text-v2:0")
@@ -28,7 +32,7 @@ def index_name():
 
 @lru_cache
 def _bedrock():
-    return boto3.client("bedrock-runtime", region_name=REGION)
+    return boto3.client("bedrock-runtime", region_name=REGION, config=RETRY)
 
 
 @lru_cache
@@ -42,7 +46,7 @@ def embed(text: str) -> list:
     return json.loads(out["body"].read())["embedding"]
 
 
-def embed_many(texts, workers=4):
+def embed_many(texts, workers=2):
     with ThreadPoolExecutor(workers) as ex:
         return list(ex.map(embed, texts))
 
