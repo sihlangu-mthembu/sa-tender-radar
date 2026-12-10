@@ -70,13 +70,15 @@ def pick_instance(kind, candidates):
             if "limit" in str(e).lower() or "quota" in str(e).lower():
                 tried.append(itype)
                 continue
-            print(f"{kind} probe on {itype}: {type(e).__name__}: {str(e)[:200]}", flush=True)
-            return itype, tried  # created; stopping may race the job's own failure, which is fine
+            # e.g. a type this job kind does not offer: skip it
+            print(f"{kind} probe on {itype}: {type(e).__name__}: {str(e)[:160]}", flush=True)
+            continue
     print(f"{kind}: no candidate instance type has quota in {REGION}: {tried}", flush=True)
     return None, tried
 
 
-TRAIN_TYPES = ["ml.m5.large", "ml.m5.xlarge", "ml.m4.xlarge", "ml.c5.xlarge", "ml.c5.large", "ml.m5.2xlarge", "ml.c4.xlarge"]
+TRAIN_TYPES = ["ml.m5.large", "ml.m5.xlarge", "ml.m4.xlarge", "ml.c5.xlarge", "ml.t3.medium", "ml.t3.large", "ml.m6i.large",
+               "ml.m7i.large", "ml.c7i.large", "ml.r5.large", "ml.c6i.xlarge", "ml.m5.2xlarge", "ml.c4.xlarge"]
 PROC_TYPES = ["ml.t3.medium", "ml.t3.large", "ml.m5.large", "ml.m5.xlarge", "ml.c5.xlarge", "ml.m4.xlarge"]
 TRAIN_INSTANCE, TRAIN_NO_QUOTA = pick_instance("training", TRAIN_TYPES)
 PROC_INSTANCE, PROC_NO_QUOTA = pick_instance("processing", PROC_TYPES)
