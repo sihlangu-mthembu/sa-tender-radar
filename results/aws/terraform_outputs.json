@@ -4,6 +4,16 @@
     "type": "string",
     "value": "https://ikrxlelompw7lsjcfiodb7pbv40btigm.lambda-url.eu-north-1.on.aws/"
   },
+  "guardrail_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "5q8riuiuh4su"
+  },
+  "guardrail_version": {
+    "sensitive": false,
+    "type": "string",
+    "value": "1"
+  },
   "ml_bucket": {
     "sensitive": false,
     "type": "string",

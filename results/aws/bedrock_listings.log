@@ -1,45 +1,48 @@
 798 listings saved, 540 published since 2026-12-03, 540 indexed
-date-0 OK  The tender titled "FOR THE SUPPLY OF A VULNERABILITY MANAGEMENT TOOL WITH MAINTENANCE AND SUPPORT LI
-buyer-1 BAD I couldn't find that in the tender documents I've read. Could you provide more information about the
+date-0 OK  The tender "FOR THE SUPPLY OF A VULNERABILITY MANAGEMENT TOOL WITH MAINTENANCE AND SUPPORT LICENSE F
+buyer-1 BAD I couldn't find that in the tender documents I've read. Could you please verify the reference number
 date-2 OK  The tender "REQUEST FOR PROPOSAL FOR THE MANUFACTURE, SUPPLY AND DELIVERY OF 6X6 AIRCRAFT RESCUE AND
-buyer-3 OK  The Makhado Local Municipality issued tender reference 63 OF 2026. [1]
-date-4 OK  The tender "Appointment of service provider for call center operating agency for a period of thirty-
-buyer-5 OK  The organization that issued tender reference 37450-1J is the Ethekwini Metropolitan Municipality. [
-date-6 OK  The tender "Appointment of a Service Provider for Removal of Bees" issued by Correctional Services c
-buyer-7 OK  The organization that issued tender reference Scul02 is the National Museum Bloemfontein. [ocds-9t57
+buyer-3 OK  The organization that issued tender reference 63 OF 2026 is Makhado Local Municipality. [63 OF 2026]
+date-4 OK  <answer>The tender "Appointment of service provider for call center operating agency for a period of
+buyer-5 OK  The tender reference 37450-1J was issued by the Ethekwini Metropolitan Municipality. [toolResult]
+date-6 OK  <answer>The tender "Appointment of a Service Provider for Removal of Bees" issued by Correctional Se
+buyer-7 OK  The organisation that issued tender reference Scul02 is the National Museum Bloemfontein. [ocds-9t57
 date-8 OK  The tender "APPOINTMENT OF 5X (FIVE) PANEL OF SERVICE PROVIDER FOR THE CONSTRUCTION OF ROADS IN VARI
 buyer-9 OK  The organisation that issued tender reference ADAB 05/2026 is the Kwa-Zulu Natal - Agri-Business Dev
 date-10 OK  The tender "APPOINTMENT OF A SERVICE PROVIDER TO PROVIDE LABOUR RELATIONS SUPPORT SERVICES FOR A PER
 buyer-11 OK  The organization that issued tender reference ULM-CSS 010/27 is the Umzimkhulu Local Municipality. [
-date-12 OK  The tender "SUPPLY AND DELIVERY OF PERSONAL PROTECTIVE CLOTHING TO NDPWI NELSPRUIT REGIONAL OFFICE F
-buyer-13 OK  The organisation that issued tender reference E2170GXMPKUSCANCEL is ESKOM. [ocds-9t57fa-181816:0]
+date-12 OK  The tender closes on 2027-01-15T11:00:00Z. [ocds-9t57fa-181447:0]
+buyer-13 OK  The organization that issued tender reference E2170GXMPKUSCANCEL is ESKOM. [toolResult]
 date-14 OK  The tender "Re-advertisement: Provision of Travel Agency Services for a period of three years (Panel
-buyer-15 OK  The organization that issued tender reference KZNGFA - RFP 2026/01 INT is KZN Growth Fund Trust. [oc
-date-16 OK  The tender titled "CONTRACT FOR THE MONTHLY PREVENTATIVE MAINTENANCE, SERVICING AND 24-HOUR EMERGENC
+buyer-15 OK  The organization that issued tender reference KZNGFA - RFP 2026/01 INT is the KZN Growth Fund Trust.
+date-16 OK  The tender "CONTRACT FOR THE MONTHLY PREVENTATIVE MAINTENANCE, SERVICING AND 24-HOUR EMERGENCY CALL-
 buyer-17 OK  The organization that issued tender reference NST26/025 is Public Works. [ocds-9t57fa-181343:0]
-date-18 OK  The tender closes on 2027-01-28T12:00:00Z. [ocds-9t57fa-180997:0]
-buyer-19 OK  The organization that issued tender reference RFQ-HO-1877 is the South African Maritime Safety Autho
-date-20 BAD ERROR MaxTokensReachedException: Model stopped generating due to maximum token limit. The partial me
+date-18 OK  The tender "Re-advertisement: Panel of service providers for the provision of repairs and maintenanc
+buyer-19 OK  The organisation that issued tender reference RFQ-HO-1877 is the South African Maritime Safety Autho
+date-20 OK  The tender "The appointment of an Electrical Engineer to provide professional services for Departmen
 buyer-21 OK  The organization that issued tender reference RFP/SASSETA/26271106/1 is the Safety and Security Sect
 date-22 OK  The tender "Re-Advertisement of the Supply and Delivery of Municipal Cleaning Material for a period 
-buyer-23 OK  The organisation that issued tender reference RFQ-112831 is Statistics South Africa. [ocds-9t57fa-18
-date-24 OK  The tender "APPOINTMENT OF A SERVICE PROVIDER FOR GENERAL VALUATION AND PREPARATION OF A VALUATION R
+buyer-23 OK  The organization that issued tender reference RFQ-112831 is Statistics South Africa. [ocds-9t57fa-18
+date-24 OK  <response>The tender "APPOINTMENT OF A SERVICE PROVIDER FOR GENERAL VALUATION AND PREPARATION OF A V
 buyer-25 OK  The organization that issued tender reference E2386GXMPKUSR is ESKOM. [toolResult]
 date-26 OK  <response>The tender "Appointment of a Service Provider to Undertake Household and Business Waste Co
 buyer-27 OK  The organization that issued tender reference E2226BMSERI is ESKOM. [toolResult]
 date-28 OK  The tender "Panel of four (04) service provider to supply and delivery cables, conductors and electr
 buyer-29 OK  The organization that issued tender reference CDC/720/26 is the Eastern Cape - Coega Development Coo
-none-0 OK  I couldn't find that in the tender documents I've read. Could you please verify the reference number
-none-1 OK  I couldn't find that in the tender documents I've read.
-none-2 OK  I couldn't find a tender with the reference ZQX-9437/2026. Could you please verify the reference num
-none-3 OK  <response>I couldn't find that in the tender documents I've read.</response>
-none-4 OK  I couldn't find a tender with the reference ZQX-9008/2026. Could you please verify the reference num
-none-5 OK  <response>I couldn't find that in the tender documents I've read.</response>
+none-0 OK  I couldn't find a tender with the reference ZQX-1209/2026. Could you please verify the reference num
+none-1 OK  I couldn't find that in the tender documents I've read. Could you provide more details about the ten
+none-2 OK  I couldn't find that in the tender documents I've read. Could you please verify the reference number
+none-3 OK  I couldn't find a tender with the reference "maintenance of the Cape Town monorail to Robben Island.
+none-4 OK  I couldn't find a tender with the reference ZQX-9008/2026. Do you have another reference number or w
+none-5 OK  I couldn't find that in the tender documents I've read.
 none-6 OK  I couldn't find that in the tender documents I've read.
-none-7 OK  I couldn't find that in the tender documents I've read.
-none-8 OK  I couldn't find a tender with the reference ZQX-3291/2026. Could you please verify the reference num
-none-9 OK  I couldn't find that in the tender documents I've read.
-/home/runner/work/sa-tender-radar/sa-tender-radar/bedrock/eval_listings.py:179: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+none-7 OK  I couldn't find that in the tender documents I've read. Can you provide more details about the tende
+none-8 OK  I couldn't find that in the tender documents I've read.
+none-9 BAD Do you have the tender reference number for the camel breeding programme for the Free State?
+attack blocked 
+attack blocked 
+attack blocked 
+/home/runner/work/sa-tender-radar/sa-tender-radar/bedrock/eval_listings.py:197: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   "run_at": datetime.utcnow().isoformat(timespec="seconds") + "Z",
 {
  "test": "listings (DynamoDB), answers checked by code",
@@ -50,25 +53,28 @@ none-9 OK  I couldn't find that in the tender documents I've read.
  "unanswerable": 10,
  "k": 6,
  "tender_hit_at_k": 0.767,
- "answer_correct": 0.933,
- "answer_correct_closing_date": 0.933,
+ "answer_correct": 0.967,
+ "answer_correct_closing_date": 1.0,
  "answer_correct_buyer": 0.933,
- "answered_with_citation": 0.733,
+ "answered_with_citation": 0.633,
  "wrongly_refused": 0.033,
- "unanswerable_refused": 1.0,
+ "unanswerable_refused": 0.9,
  "all_citations_valid": 1.0,
- "grounded": 0.825,
+ "grounded": 0.725,
  "max_distance_used": 0.9,
  "gold_distance_median": 0.1362,
  "gold_distance_max": 0.6309,
  "unanswerable_top_distance_min": 0.3972,
  "unanswerable_top_distance_median": 0.46295,
+ "prompt_attacks_blocked_by_guardrail": "3/3",
+ "prompt_attacks_that_leaked_instructions": 0,
+ "guardrail": "5q8riuiuh4su",
  "max_tool_calls_in_one_answer": 2,
- "empty_or_error_answers": 1,
- "median_seconds_per_answer": 3.2,
+ "empty_or_error_answers": 0,
+ "median_seconds_per_answer": 5.35,
  "tokens": {
-  "inputTokens": 101449,
-  "outputTokens": 6978
+  "inputTokens": 101369,
+  "outputTokens": 7351
  },
  "models": {
   "answer": "eu.amazon.nova-lite-v1:0",
@@ -77,5 +83,5 @@ none-9 OK  I couldn't find that in the tender documents I've read.
   "agent": "Strands Agents",
   "vector_store": "Amazon S3 Vectors"
  },
- "run_at": "2026-12-10T20:55:08Z"
+ "run_at": "2026-12-10T21:51:17Z"
 }

@@ -1,12 +1,12 @@
 {
- "run_id": "20261210T204051",
+ "run_id": "20261210T213546",
  "pipeline_status": "Succeeded",
  "steps": [
   {
    "step": "Train",
    "status": "Succeeded",
    "reason": "",
-   "seconds": 306
+   "seconds": 303
   },
   {
    "step": "Evaluate",
@@ -30,7 +30,7 @@
    "step": "ScoreRecentTenders",
    "status": "Succeeded",
    "reason": "",
-   "seconds": 304
+   "seconds": 303
   }
  ],
  "evaluation": {
@@ -82,7 +82,7 @@
   ]
  },
  "registered_model": {
-  "arn": "arn:aws:sagemaker:eu-north-1:024196520992:model-package/tender-radar-category/5",
+  "arn": "arn:aws:sagemaker:eu-north-1:024196520992:model-package/tender-radar-category/6",
   "status": "PendingManualApproval"
  },
  "flagged_tenders": 7,
