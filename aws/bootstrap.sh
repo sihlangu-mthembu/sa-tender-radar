@@ -56,6 +56,15 @@ cat > /tmp/policy.json <<JSON
   "Resource": "arn:aws:ssm:*:$ACCOUNT:parameter/tender-radar/*"},
  {"Sid": "ReadTenders", "Effect": "Allow", "Action": ["dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem", "dynamodb:DescribeTable"],
   "Resource": "arn:aws:dynamodb:*:$ACCOUNT:table/tender-radar-tenders"},
+ {"Sid": "Guardrails", "Effect": "Allow",
+  "Action": ["bedrock:CreateGuardrail", "bedrock:UpdateGuardrail", "bedrock:DeleteGuardrail", "bedrock:GetGuardrail",
+             "bedrock:ListGuardrails", "bedrock:CreateGuardrailVersion", "bedrock:ApplyGuardrail",
+             "bedrock:TagResource", "bedrock:UntagResource", "bedrock:ListTagsForResource"], "Resource": "*"},
+ {"Sid": "ReadScannedPdfs", "Effect": "Allow", "Action": ["textract:DetectDocumentText", "textract:AnalyzeDocument"], "Resource": "*"},
+ {"Sid": "Monitoring", "Effect": "Allow",
+  "Action": ["cloudwatch:PutMetricAlarm", "cloudwatch:DeleteAlarms", "cloudwatch:DescribeAlarms", "cloudwatch:PutDashboard",
+             "cloudwatch:GetDashboard", "cloudwatch:DeleteDashboards", "cloudwatch:ListDashboards",
+             "cloudwatch:ListTagsForResource", "cloudwatch:TagResource", "cloudwatch:GetMetricData"], "Resource": "*"},
  {"Sid": "Identity", "Effect": "Allow", "Action": ["sts:GetCallerIdentity", "iam:ListRoles"], "Resource": "*"}]}
 JSON
 
@@ -89,3 +98,6 @@ aws bedrock-runtime invoke-model --region "$REGION" --model-id amazon.titan-embe
   --body "$(printf '%s' '{"inputText":"test","dimensions":256}' | base64 -w0)" /tmp/emb.json >/dev/null \
   && echo "Titan embeddings OK" || echo "Titan embeddings test failed: send a screenshot"
 echo "DONE. Role: arn:aws:iam::$ACCOUNT:role/$ROLE   State bucket: $STATE_BUCKET"
+
+# Second project, same account: onboard-desk gets its own role, scoped to onboard-desk-* resources.
+bash "$(dirname "$0")/bootstrap-onboard-desk.sh"
