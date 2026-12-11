@@ -128,6 +128,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: bedrock, path: results/ }
+      - name: Evaluation gate (fails the run if answers, refusals, citations or attack blocking fall below the bar)
+        run: python bedrock/eval_gate.py results/bedrock_listings_eval.json
 
   sagemaker:
     needs: terraform

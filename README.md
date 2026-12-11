@@ -193,6 +193,11 @@ leaked. Accuracy with the Guardrail on: 29/30 correct; 9/10 made-up tenders refu
 for a reference number instead, which the strict check counts as a fail). Results: `attacks` in
 [`results/bedrock_listings_eval.json`](results/bedrock_listings_eval.json).
 
+**Evaluation gate.** Every AWS run ends with [`bedrock/eval_gate.py`](bedrock/eval_gate.py), which fails the build if
+correct answers fall below 85%, made-up questions refused below 80%, wrongly refused rises above 10%, any citation
+points at a tender that does not exist, or any prompt attack gets through. Results are still committed when the gate
+fails, so a regression is recorded rather than hidden.
+
 Remaining misses in run 12: one reference the exact lookup did not match, and one answer cut off at the output-token
 limit (counted as wrong). 6 of the 28 correct answers came from the lookup tools without a passage id in the answer,
 so the stricter "grounded" score is 83%.
