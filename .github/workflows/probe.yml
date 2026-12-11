@@ -17,6 +17,10 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q "boto3>=1.40.30"
+      - name: Show the OIDC token's subject and audience (not secret; for trust-policy debugging)
+        run: |
+          T=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | python -c 'import json,sys;print(json.load(sys.stdin)["value"])')
+          echo "$T" | cut -d. -f2 | python -c 'import base64,json,sys;p=sys.stdin.read().strip();p+="="*(-len(p)%4);d=json.loads(base64.urlsafe_b64decode(p));print({k:d.get(k) for k in ("sub","aud","repository","repository_id","repository_owner_id","ref")})'
       - uses: aws-actions/configure-aws-credentials@v4
         with: { role-to-assume: "arn:aws:iam::024196520992:role/tender-radar-aws-github", aws-region: eu-north-1 }
       - run: python aws/probe_regions.py
