@@ -49,11 +49,16 @@ while True:
 since = prev["summary"]["since"]
 s = lambda i, k: str(i.get(k) or "").strip()  # noqa: E731
 recent = list({s(i, "ocid"): i for i in items if s(i, "ocid") and s(i, "title") and s(i, "day") >= since}.values())
-old = s3.list_objects_v2(Bucket=BUCKET, Prefix=PREFIX).get("Contents", [])
-for o in old:
-    s3.delete_object(Bucket=BUCKET, Key=o["Key"])
-for i in recent:
+have = set()
+for pg in s3.get_paginator("list_objects_v2").paginate(Bucket=BUCKET, Prefix=PREFIX):
+    have |= {o["Key"] for o in pg.get("Contents", [])}
+want = {f"{PREFIX}{s(i, 'ocid')}.txt" for i in recent}
+for key in have - want - {k + ".metadata.json" for k in want}:  # listings older than the window
+    s3.delete_object(Bucket=BUCKET, Key=key)
+for i in recent:  # only new listings are written, so a re-run re-embeds nothing that is already indexed
     key = f"{PREFIX}{s(i, 'ocid')}.txt"
+    if key in have:
+        continue
     text = (f"Tender: {s(i, 'title')} | Ref: {s(i, 'reference')} | Buyer: {s(i, 'buyer')} | Closing date: {s(i, 'closing_date')} | "
             f"Category: {s(i, 'procurement_category')} | Province: {s(i, 'province')}\n{s(i, 'description')[:2500]}")
     s3.put_object(Bucket=BUCKET, Key=key, Body=text.encode())
