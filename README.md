@@ -89,6 +89,15 @@ GET <api>/shortlist?industries=Construction%20%26%20Civil%20Works&provinces=Gaut
 
 Both deploy scripts run in the cloud provider's own browser shell, so no access keys are created or stored anywhere, and both are safe to re-run.
 
+## n8n: the same digest as an n8n workflow
+
+[`n8n/tender-radar-digest.json`](n8n/tender-radar-digest.json) is the daily digest as an n8n workflow (schedule,
+settings, fetch and score, build digest, email). Its Code nodes are generated from the same JavaScript the Activepieces
+flow and the cloud functions run, so all versions score tenders identically, and CI fails if the workflow drifts from
+that code. CI imports it into the official n8n Docker image and runs it against a mock of the eTenders API with
+synthetic tenders: 2 GO, 2 MAYBE, 0 NO-GO from 6 open tenders, with the construction tender that needs CIDB 7GB, the
+off-profile tender and the closed tender left out ([`n8n/README.md`](n8n/README.md)).
+
 ## HubSpot CRM: the shortlist becomes a bid pipeline
 
 Every weekday at 07:30 [`crm-sync.yml`](.github/workflows/crm-sync.yml) runs [`crm/hubspot_sync.py`](crm/hubspot_sync.py)
@@ -198,6 +207,11 @@ correct answers fall below 85%, made-up questions refused below 80%, wrongly ref
 points at a tender that does not exist, or any prompt attack gets through. Results are still committed when the gate
 fails, so a regression is recorded rather than hidden.
 
+**promptfoo.** The same 43 checks (closing dates, buyers, made-up tenders, citations, prompt attacks) also run as a
+promptfoo suite ([`promptfoo/`](promptfoo/)). In CI it scores the agent's recorded answers from the last AWS run, with no
+cloud account: 41 of 43 pass, the same two misses the original evaluation found. With `QA_MODE=live` it calls the
+deployed agent. It fails below a 90% pass rate.
+
 Remaining misses in run 12: one reference the exact lookup did not match, and one answer cut off at the output-token
 limit (counted as wrong). 6 of the 28 correct answers came from the lookup tools without a passage id in the answer,
 so the stricter "grounded" score is 83%.
@@ -230,6 +244,8 @@ embeddings and about 100k Nova Lite input tokens for the 40-question test.
 benchmark is pending the eTenders outage. The category labels are the buyers' own choices, which are sometimes wrong,
 and the classes are imbalanced (541 of 774 are Services). Built with AI assistance (Claude); every number comes from
 the committed results files.
+
+**Model and system card:** [`MODEL_CARD.md`](MODEL_CARD.md) (intended use, models, evaluation, controls, limits).
 
 ## Files
 | File | What it is |
