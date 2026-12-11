@@ -61,9 +61,9 @@ WARNING:sagemaker.workflow.utilities:Popping out 'ModelPackageName' from the pip
 WARNING:sagemaker.workflow.utilities:Popping out 'ProcessingJobName' from the pipeline definition by default since it will be overridden at pipeline execution time. Please utilize the PipelineDefinitionConfig to persist this field in the pipeline definition if desired.
 INFO:sagemaker.telemetry.telemetry_logging:SageMaker Python SDK will collect telemetry to help us better understand our user's needs, diagnose issues, and deliver additional features.
 To opt out of telemetry, please disable via TelemetryOptOut parameter in SDK defaults config. For more information, refer to https://sagemaker.readthedocs.io/en/stable/overview.html#configuring-and-using-defaults-with-the-sagemaker-python-sdk.
-started arn:aws:sagemaker:eu-north-1:024196520992:pipeline/tender-radar-category/execution/wrekrpm3whzh
+started arn:aws:sagemaker:eu-north-1:024196520992:pipeline/tender-radar-category/execution/bwamowxdryi1
 {
- "run_id": "20261210T213546",
+ "run_id": "20261210T234848",
  "pipeline_status": "Succeeded",
  "steps": [
   {
@@ -88,7 +88,7 @@ started arn:aws:sagemaker:eu-north-1:024196520992:pipeline/tender-radar-category
    "step": "Register-RegisterModel",
    "status": "Succeeded",
    "reason": "",
-   "seconds": 2
+   "seconds": 1
   },
   {
    "step": "ScoreRecentTenders",
@@ -146,7 +146,7 @@ started arn:aws:sagemaker:eu-north-1:024196520992:pipeline/tender-radar-category
   ]
  },
  "registered_model": {
-  "arn": "arn:aws:sagemaker:eu-north-1:024196520992:model-package/tender-radar-category/6",
+  "arn": "arn:aws:sagemaker:eu-north-1:024196520992:model-package/tender-radar-category/7",
   "status": "PendingManualApproval"
  },
  "flagged_tenders": 7,

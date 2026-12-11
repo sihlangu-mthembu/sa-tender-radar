@@ -14,6 +14,11 @@
     "type": "string",
     "value": "1"
   },
+  "kb_role_arn": {
+    "sensitive": false,
+    "type": "string",
+    "value": "arn:aws:iam::024196520992:role/tender-radar-kb"
+  },
   "ml_bucket": {
     "sensitive": false,
     "type": "string",

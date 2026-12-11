@@ -1,0 +1,21 @@
+540 listings written to s3://tender-radar-ml-024196520992/kb/listings/
+ingestion {"status": "COMPLETE", "seconds": 502, "statistics": {"numberOfDocumentsScanned": 540, "numberOfMetadataDocumentsScanned": 540, "numberOfNewDocumentsIndexed": 540, "numberOfModifiedDocumentsIndexed": 0, "numberOfMetadataDocumentsModified": 0, "numberOfDocumentsDeleted": 0, "numberOfDocumentsFailed": 0, "numberOfDocumentsSkipped": 0}, "failures": []}
+date-0 OK  Answer: The tender "FOR THE SUPPLY OF A VULNERABILITY MANAGEMENT TOOL WITH MAINTENANCE AND
+buyer-1 OK  Answer: The South African State Theatre issued tender reference SAST/RFQ/2026- 2027/634.
+date-2 OK  The tender closes on February 12, 2027, at 12:00 PM.
+buyer-3 OK  Action: GlobalDataSource.search(query="Which organisation issued tender reference 63 OF 20
+date-4 OK  Answer: The tender "Appointment of service provider for call center operating agency for a
+buyer-5 BAD The model cannot find sufficient information to answer the question.
+Traceback (most recent call last):
+  File "/home/runner/work/sa-tender-radar/sa-tender-radar/bedrock/eval_kb.py", line 118, in <module>
+    hits = rt.retrieve(knowledgeBaseId=kb_id, retrievalQuery={"text": q},
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 612, in _api_call
+    return self._make_api_call(operation_name, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 1100, in _make_api_call
+    raise error_class(parsed_response, operation_name)
+botocore.exceptions.ClientError: An error occurred (UnrecognizedClientException) when calling the Retrieve operation: The security token included in the request is invalid.
