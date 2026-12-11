@@ -1,0 +1,43 @@
+name: n8n
+# Runs the n8n version of the daily digest in a real n8n (official Docker image) against a mock of the eTenders API
+# with synthetic tenders, and checks the digest it builds.
+on:
+  push:
+    branches: [main]
+    paths: ["n8n/**", "cloud/core/**", "activepieces/build-digest.ts", ".github/workflows/n8n.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  n8n:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Workflow file is up to date with the shared code
+        run: |
+          cp n8n/tender-radar-digest.json /tmp/committed.json
+          python n8n/build_workflow.py
+          diff -q /tmp/committed.json n8n/tender-radar-digest.json
+      - name: Mock eTenders API (synthetic tenders)
+        run: (python n8n/mock_etenders.py 8099 &) && sleep 1 && curl -sf "localhost:8099/api/OCDSReleases?PageNumber=1" > /dev/null
+      - name: Import and run the workflow in n8n
+        run: |
+          mkdir -p /tmp/n8n && chmod 777 /tmp/n8n
+          jq '(.nodes[] | select(.name=="Settings") | .parameters.assignments.assignments[] | select(.name=="etenders_api") | .value) = "http://127.0.0.1:8099"' \
+            n8n/tender-radar-digest.json > /tmp/n8n/wf.json
+          docker run --rm --network host -v /tmp/n8n:/home/node/.n8n -e N8N_DIAGNOSTICS_ENABLED=false \
+            -e GENERIC_TIMEZONE=Africa/Johannesburg --entrypoint sh n8nio/n8n:2.50.9 -c \
+            "n8n import:workflow --input=/home/node/.n8n/wf.json && n8n execute --id=tenderradardig01 --rawOutput" | tee /tmp/run.json
+      - name: Check the digest
+        run: |
+          python - <<'PY'
+          import re, sys
+          out = open("/tmp/run.json").read()
+          want = "SA Tender Radar: 2 GO, 2 MAYBE, 0 NO-GO from 6 open tenders"
+          checks = {"digest subject with the expected counts": want in out,
+                    "matching tenders shortlisted (ERP Gauteng, IT advisory Western Cape)": "TEST/0001" in out and "TEST/0002" in out,
+                    "CIDB 7GB construction, off-profile and closed tenders left out": not any(f"TEST/000{i}" in out for i in (3, 4, 7)),
+                    "HTML digest rendered": "<h2" in out}
+          for k, v in checks.items(): print(("PASS " if v else "FAIL ") + k)
+          sys.exit(0 if all(checks.values()) else 1)
+          PY
