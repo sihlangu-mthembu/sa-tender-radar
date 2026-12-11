@@ -1,0 +1,33 @@
+name: promptfoo
+# The Q&A test suite in promptfoo. Offline it scores the agent's recorded answers from the last AWS run; with
+# QA_MODE=live (manual run, AWS credentials) it calls the deployed agent. Fails below a 90% pass rate.
+on:
+  push:
+    branches: [main]
+    paths: ["promptfoo/**", ".github/workflows/promptfoo.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  promptfoo:
+    runs-on: ubuntu-24.04
+    env:
+      PROMPTFOO_DISABLE_TELEMETRY: "1"
+      PROMPTFOO_DISABLE_UPDATE: "1"
+      PROMPTFOO_PASS_RATE_THRESHOLD: "90"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Evaluate (recorded answers)
+        working-directory: promptfoo
+        run: npx -y promptfoo@0.127.0 eval -c promptfooconfig.yaml --no-cache --no-progress-bar -o ../promptfoo-results.json -o ../promptfoo-report.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: promptfoo-report
+          path: |
+            promptfoo-results.json
+            promptfoo-report.html
