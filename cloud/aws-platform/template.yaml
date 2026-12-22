@@ -20,6 +20,24 @@ Resources:
       KeySchema: [{AttributeName: day, KeyType: HASH}, {AttributeName: ocid, KeyType: RANGE}]
       PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: true}
 
+  MlRuns:                                    # training data copies, models and scores of the category model
+    Type: AWS::S3::Bucket
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Metadata: {checkov: {skip: [{id: CKV_AWS_18, comment: "Public tender text and models"}, {id: CKV_AWS_145, comment: "Public data; SSE-S3 avoids a $1 a month key"}]}}
+    Properties:
+      BucketName: !Sub ai-tender-ml-${AWS::AccountId}
+      PublicAccessBlockConfiguration: {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}
+      OwnershipControls: {Rules: [{ObjectOwnership: BucketOwnerEnforced}]}
+      BucketEncryption: {ServerSideEncryptionConfiguration: [{ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}}]}
+      VersioningConfiguration: {Status: Enabled}
+      LifecycleConfiguration: {Rules: [{Id: ninety-days, Status: Enabled, ExpirationInDays: 90, NoncurrentVersionExpiration: {NoncurrentDays: 7}, AbortIncompleteMultipartUpload: {DaysAfterInitiation: 2}}]}
+  MlRunsTls:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MlRuns
+      PolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Deny, Principal: "*", Action: "s3:*", Resource: [!GetAtt MlRuns.Arn, !Sub "${MlRuns.Arn}/*"], Condition: {Bool: {"aws:SecureTransport": "false"}}}]}
+
   CollectorLogs:
     Type: AWS::Logs::LogGroup
     Metadata: {checkov: {skip: [{id: CKV_AWS_158, comment: "Counts and public addresses only"}, {id: CKV_AWS_338, comment: "90 days is enough"}]}}
