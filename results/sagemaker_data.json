@@ -1,19 +1,19 @@
 {
- "tenders": 798,
- "usable_text": 798,
- "labelled": 774,
- "classes": 4,
+ "tenders": 3363,
+ "usable_text": 3299,
+ "labelled": 2403,
+ "classes": 3,
  "class_counts": {
-  "Services": 541,
-  "Goods": 109,
-  "Works (construction)": 92,
-  "Consultancy / Professional services": 32
+  "services": 1514,
+  "goods": 472,
+  "works": 417
  },
  "dropped_rare_classes": [],
- "train": 627,
- "test": 147,
- "split_day": "2026-12-08",
- "first_day": "2026-11-28",
- "last_day": "2026-12-10",
- "score": 408
+ "train": 1929,
+ "repeats_removed_from_test": 7,
+ "test": 467,
+ "split_day": "2026-12-10",
+ "first_day": "2026-10-24",
+ "last_day": "2026-12-22",
+ "score": 467
 }
