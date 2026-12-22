@@ -81,7 +81,7 @@ GET <api>/shortlist?industries=Construction%20%26%20Civil%20Works&provinces=Gaut
 
 **Live (4 Dec 2026):** both returned the same shortlist from 259 live tenders.
 - Azure Functions (Austria East): `https://tender-radar-5ff149cc.azurewebsites.net/api/shortlist`
-- AWS Lambda (Stockholm): `https://62eonyozormnyxtmngbj7zom5q0vhmdk.lambda-url.eu-north-1.on.aws/`
+- AWS (Stockholm): **dashboard** https://m9n9odsq19.execute-api.eu-north-1.amazonaws.com · API `/shortlist`, `/history`, `/health`
 
 **v2 on AWS (Dec 2026):** a daily collector (Lambda on an EventBridge schedule) saves every tender eTenders publishes to **DynamoDB**, a **history API** answers "what has this buyer or province tendered lately?", and a **React dashboard on AWS Amplify** shows the shortlist with GO / MAYBE / NO-GO and the history charts ([`dashboard/`](dashboard), deployed with [`dashboard/deploy-amplify.sh`](dashboard/deploy-amplify.sh)).
 

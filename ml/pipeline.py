@@ -32,7 +32,7 @@ from sagemaker.workflow.steps import ProcessingStep, TrainingStep
 
 BUCKET, ROLE, RUN_ID = sys.argv[1], sys.argv[2], sys.argv[3]
 REGION = os.environ.get("AWS_REGION", "eu-north-1")
-GROUP = os.environ.get("MODEL_PACKAGE_GROUP", "tender-radar-category")
+GROUP = os.environ.get("MODEL_PACKAGE_GROUP", "ai-tender-radar-category")
 MIN_MACRO_F1 = float(os.environ.get("MIN_MACRO_F1", "0.5"))
 SK = "1.2-1"
 CODE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "code")
@@ -100,14 +100,14 @@ proc = SKLearnProcessor(framework_version=SK, role=ROLE, instance_type=PROC_INST
 if TRAIN_INSTANCE:
     est = SKLearn(entry_point="train.py", source_dir=CODE, framework_version=SK, py_version="py3", role=ROLE,
                   instance_type=TRAIN_INSTANCE, instance_count=1, sagemaker_session=session,
-                  output_path=f"s3://{BUCKET}/models", hyperparameters={"c": 4.0}, max_run=1800)
+                  output_path=f"s3://{BUCKET}/models", max_run=1800)
     step_train = TrainingStep(name="Train", step_args=est.fit({"train": TrainingInput(data("train"), content_type="text/csv")}))
     model_uri = step_train.properties.ModelArtifacts.S3ModelArtifacts
     TRAINED_IN = f"training job ({TRAIN_INSTANCE})"
 else:
     # No training-instance quota: train in a processing job (same code), output in the training-job layout.
     tproc = SKLearnProcessor(framework_version=SK, role=ROLE, instance_type=PROC_INSTANCE, instance_count=1,
-                             sagemaker_session=session, max_runtime_in_seconds=1800, env={"C": "4.0"})
+                             sagemaker_session=session, max_runtime_in_seconds=1800)
     step_train = ProcessingStep(
         name="Train",
         step_args=tproc.run(code=os.path.join(CODE, "train_in_processing.py"),
@@ -123,6 +123,7 @@ step_eval = ProcessingStep(
     name="Evaluate",
     step_args=proc.run(code=os.path.join(CODE, "evaluate.py"),
                        inputs=[ProcessingInput(model_uri, "/opt/ml/processing/model"),
+                               ProcessingInput(os.path.join(CODE, "train.py"), "/opt/ml/processing/lib"),
                                ProcessingInput(data("train"), "/opt/ml/processing/train"),
                                ProcessingInput(data("test"), "/opt/ml/processing/test")],
                        outputs=[ProcessingOutput(output_name="evaluation", source="/opt/ml/processing/evaluation",
@@ -142,6 +143,8 @@ step_score = ProcessingStep(
     name="ScoreRecentTenders",
     step_args=proc.run(code=os.path.join(CODE, "score.py"),
                        inputs=[ProcessingInput(model_uri, "/opt/ml/processing/model"),
+                               ProcessingInput(os.path.join(CODE, "train.py"), "/opt/ml/processing/lib"),
+                               ProcessingInput(data("train"), "/opt/ml/processing/train"),
                                ProcessingInput(data("score"), "/opt/ml/processing/score")],
                        outputs=[ProcessingOutput(output_name="flags", source="/opt/ml/processing/flags",
                                                  destination=Join(on="/", values=[run_uri, "flags"]))]),
@@ -157,10 +160,16 @@ gate = ConditionStep(
                          error_message=f"Macro F1 below {MIN_MACRO_F1} or no better than always guessing the commonest "
                                        f"category: the model was not registered.")])
 
-pipeline = Pipeline(name="tender-radar-category", parameters=[run_uri],
+pipeline = Pipeline(name="ai-tender-radar-category", parameters=[run_uri],
                     steps=[step_train, step_eval, gate], sagemaker_session=session)
 
 if __name__ == "__main__":
+    sm0 = boto3.client("sagemaker", region_name=REGION)
+    try:
+        sm0.describe_model_package_group(ModelPackageGroupName=GROUP)
+    except sm0.exceptions.ClientError:
+        sm0.create_model_package_group(ModelPackageGroupName=GROUP, ModelPackageGroupDescription="Tender category from its text; "
+                                       "a version is added only if it passes the gate, and a person approves it")
     pipeline.upsert(role_arn=ROLE, description="Tender category model: train, evaluate, gate, register, score")
     uri = f"s3://{BUCKET}/runs/{RUN_ID}"
     execution = pipeline.start(parameters={"RunUri": uri})
@@ -187,10 +196,10 @@ if __name__ == "__main__":
     pkgs = sm.list_model_packages(ModelPackageGroupName=GROUP, SortBy="CreationTime", SortOrder="Descending",
                                   MaxResults=1).get("ModelPackageSummaryList", [])
     out = {"run_id": RUN_ID, "pipeline_status": desc["PipelineExecutionStatus"], "steps": list(reversed(steps)),
-           "evaluation": {k: evaluation[k] for k in ("metrics", "test_rows", "train_rows", "majority_class", "top_confusions")}
+           "evaluation": {k: evaluation[k] for k in ("metrics", "macro_f1_95", "model_comparison", "new_buyers", "test_rows", "train_rows", "majority_class", "top_confusions")}
            if evaluation else None,
            "registered_model": {"arn": pkgs[0]["ModelPackageArn"], "status": pkgs[0]["ModelApprovalStatus"]} if pkgs else None,
-           "flagged_tenders": flags["flagged"] if flags else None, "quality_bar": {"min_macro_f1": MIN_MACRO_F1,
+           "flagged_tenders": flags["flagged"] if flags else None, "drift": flags.get("drift") if flags else None, "quality_bar": {"min_macro_f1": MIN_MACRO_F1,
                                                                                     "must_beat_majority_baseline": True},
            "trained_in": TRAINED_IN, "instances": {"training": TRAIN_INSTANCE, "processing": PROC_INSTANCE,
                          "no_quota": {"training": TRAIN_NO_QUOTA, "processing": PROC_NO_QUOTA}}, "region": REGION}

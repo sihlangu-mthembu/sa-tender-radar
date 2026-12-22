@@ -1,10 +1,7 @@
 name: aws
 # Terraform (infra/), then the Bedrock Q&A benchmark and the SageMaker pipeline, all through GitHub OIDC:
 # no AWS keys are stored anywhere (see aws/bootstrap.sh for the role). Results are committed to results/.
-on:
-  push:
-    branches: [main]
-    paths: ["infra/**", "bedrock/**", "ml/**", ".github/workflows/aws.yml", "aws/run-*"]
+on:              # by hand only: the Bedrock agent moves to the new account once AWS opens the models there
   workflow_dispatch:
 permissions:
   id-token: write

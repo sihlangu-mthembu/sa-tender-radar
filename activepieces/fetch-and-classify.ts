@@ -14,8 +14,8 @@
 const FETCH_ERRORS: string[] = [];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function getJSON(url: string): Promise<any | null> {
-  for (let attempt = 1; attempt <= 4; attempt++) {
+async function getJSON(url: string, first = 1): Promise<any | null> {
+  for (let attempt = first; attempt <= 4; attempt++) {
     try {
       const res = await fetch(url, { headers: { Accept: 'application/json' } });
       if (res.ok) return await res.json();
@@ -26,6 +26,37 @@ async function getJSON(url: string): Promise<any | null> {
     await sleep(1500 * attempt);
   }
   return null;
+}
+
+// One damaged tender makes eTenders answer HTTP 500 for the whole page of 50 it sits on. So a page that keeps failing is
+// asked for again ten at a time, then one at a time, and only the damaged tender itself is lost.
+async function rescuePage(day: string, page: number, pageSize: number, stop: () => boolean) {
+  const from = (page - 1) * pageSize;
+  const found: any[] = [];
+  let lost = 0, deadTens = 0;
+  const ask = (n: number, size: number, first: number) => getJSON(
+    `https://ocds-api.etenders.gov.za/api/OCDSReleases?PageNumber=${n}&PageSize=${size}&dateFrom=${day}&dateTo=${day}`, first);
+  const list = (body: any): any[] => (Array.isArray(body) ? body : body.releases || body.data || []);
+  for (let ten = from / 10 + 1; ten <= (from + pageSize) / 10; ten++) {
+    if (stop()) return { found, lost: lost + 1, ended: true, gaveUp: true };
+    const body = await ask(ten, 10, 3);
+    if (body) {
+      found.push(...list(body));
+      if (list(body).length < 10) return { found, lost, ended: true, gaveUp: false };
+      continue;
+    }
+    let missed = 0;
+    for (let one = (ten - 1) * 10 + 1; one <= ten * 10; one++) {
+      if (stop()) return { found, lost: lost + missed + 1, ended: true, gaveUp: true };
+      const single = await ask(one, 1, 4);
+      if (!single) { missed++; continue; }
+      if (!list(single).length) return { found, lost: lost + missed, ended: true, gaveUp: false };
+      found.push(...list(single));
+    }
+    lost += missed;
+    if (missed === 10 && ++deadTens === 2) return { found, lost, ended: true, gaveUp: true };     // the service is down, not one tender
+  }
+  return { found, lost, ended: false, gaveUp: false };
 }
 
 async function fetchReleases(inputs: any): Promise<any[]> {
@@ -41,6 +72,15 @@ async function fetchReleases(inputs: any): Promise<any[]> {
     for (let page = 1; page <= maxPages; page++) {
       const url = `https://ocds-api.etenders.gov.za/api/OCDSReleases?PageNumber=${page}&PageSize=${pageSize}&dateFrom=${day}&dateTo=${day}`;
       const body = await getJSON(url);
+      if (!body && inputs.rescue_until) {
+        const before = FETCH_ERRORS.length - 1;                       // this page's own error; replaced by what is really lost
+        const r = await rescuePage(day, page, pageSize, () => Date.now() > Number(inputs.rescue_until));
+        FETCH_ERRORS.length = before;
+        for (let i = 0; i < r.lost; i++) FETCH_ERRORS.push(`${r.gaveUp ? 'gave up on' : 'damaged tender on'} ${day}, page ${page}`);
+        all.push(...r.found);
+        if (r.ended) break;
+        continue;
+      }
       if (!body) { if (++failures >= 2) break; else continue; }
       failures = 0;
       const batch = Array.isArray(body) ? body : (body.releases || body.data || []);

@@ -23,7 +23,7 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
 HS = "https://api.hubapi.com"
-SHORTLIST_URL = os.environ.get("SHORTLIST_URL", "https://62eonyozormnyxtmngbj7zom5q0vhmdk.lambda-url.eu-north-1.on.aws/")
+SHORTLIST_URL = os.environ.get("SHORTLIST_URL", "https://m9n9odsq19.execute-api.eu-north-1.amazonaws.com/shortlist")
 ASK_URL = os.environ.get("ASK_URL", "https://wwn3lm4rdbfjbqdobthl5olly40jtlak.lambda-url.eu-north-1.on.aws/")
 PIPELINE_LABEL = "Tender bids"
 STAGES = [  # label, win probability

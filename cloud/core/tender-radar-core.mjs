@@ -1,8 +1,8 @@
 // GENERATED from activepieces/fetch-and-classify.ts by cloud/build-core.sh: edit the .ts file, then rebuild.
 const FETCH_ERRORS = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function getJSON(url) {
-  for (let attempt = 1; attempt <= 4; attempt++) {
+async function getJSON(url, first = 1) {
+  for (let attempt = first; attempt <= 4; attempt++) {
     try {
       const res = await fetch(url, { headers: { Accept: "application/json" } });
       if (res.ok) return await res.json();
@@ -13,6 +13,39 @@ async function getJSON(url) {
     await sleep(1500 * attempt);
   }
   return null;
+}
+async function rescuePage(day, page, pageSize, stop) {
+  const from = (page - 1) * pageSize;
+  const found = [];
+  let lost = 0, deadTens = 0;
+  const ask = (n, size, first) => getJSON(
+    `https://ocds-api.etenders.gov.za/api/OCDSReleases?PageNumber=${n}&PageSize=${size}&dateFrom=${day}&dateTo=${day}`,
+    first
+  );
+  const list = (body) => Array.isArray(body) ? body : body.releases || body.data || [];
+  for (let ten = from / 10 + 1; ten <= (from + pageSize) / 10; ten++) {
+    if (stop()) return { found, lost: lost + 1, ended: true, gaveUp: true };
+    const body = await ask(ten, 10, 3);
+    if (body) {
+      found.push(...list(body));
+      if (list(body).length < 10) return { found, lost, ended: true, gaveUp: false };
+      continue;
+    }
+    let missed = 0;
+    for (let one = (ten - 1) * 10 + 1; one <= ten * 10; one++) {
+      if (stop()) return { found, lost: lost + missed + 1, ended: true, gaveUp: true };
+      const single = await ask(one, 1, 4);
+      if (!single) {
+        missed++;
+        continue;
+      }
+      if (!list(single).length) return { found, lost: lost + missed, ended: true, gaveUp: false };
+      found.push(...list(single));
+    }
+    lost += missed;
+    if (missed === 10 && ++deadTens === 2) return { found, lost, ended: true, gaveUp: true };
+  }
+  return { found, lost, ended: false, gaveUp: false };
 }
 async function fetchReleases(inputs) {
   const daysBack = Number(inputs.days_back ?? 2);
@@ -26,6 +59,15 @@ async function fetchReleases(inputs) {
     for (let page = 1; page <= maxPages; page++) {
       const url = `https://ocds-api.etenders.gov.za/api/OCDSReleases?PageNumber=${page}&PageSize=${pageSize}&dateFrom=${day}&dateTo=${day}`;
       const body = await getJSON(url);
+      if (!body && inputs.rescue_until) {
+        const before = FETCH_ERRORS.length - 1;
+        const r = await rescuePage(day, page, pageSize, () => Date.now() > Number(inputs.rescue_until));
+        FETCH_ERRORS.length = before;
+        for (let i = 0; i < r.lost; i++) FETCH_ERRORS.push(`${r.gaveUp ? "gave up on" : "damaged tender on"} ${day}, page ${page}`);
+        all.push(...r.found);
+        if (r.ended) break;
+        continue;
+      }
       if (!body) {
         if (++failures >= 2) break;
         else continue;

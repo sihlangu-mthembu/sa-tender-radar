@@ -70,3 +70,25 @@ test('letters about finished tenders are recognised, and real tenders with simil
   const s = await shortlist({ industries: 'Security Services', provinces: '' }, async () => r);
   assert.equal(s.not_tenders, 4); assert.equal(s.shortlist.length, 0);
 });
+
+const feed = async (total, damaged, down = false) => {                   // an eTenders that fails any page holding a damaged tender
+  const real = globalThis.fetch, wait = globalThis.setTimeout; let calls = 0;
+  globalThis.setTimeout = (f) => wait(f, 0);
+  globalThis.fetch = async (url) => {
+    calls++;
+    const q = new URL(url).searchParams, size = +q.get('PageSize'), from = (+q.get('PageNumber') - 1) * size;
+    const ids = [...Array(size)].map((_, i) => from + i).filter((i) => i < total);
+    if (down || ids.some((i) => damaged.includes(i))) return { ok: false, status: 500 };
+    return { ok: true, json: async () => ({ releases: ids.map((i) => ({ ocid: `o${i}`, tender: { description: 'x' } })), links: from + size < total ? { next: 'y' } : {} }) };
+  };
+  try { const r = await code({ days_back: 0, page_size: 50, max_pages: 40, include_all: true, rescue_until: Date.now() + 6e4 });
+    return { got: r.all.length, missed: r.skipped_pages, calls }; } finally { globalThis.fetch = real; globalThis.setTimeout = wait; }
+};
+test('one damaged tender costs one tender, not its whole page or the rest of the day', async () => {
+  assert.deepEqual(await feed(130, []).then(({ got, missed }) => [got, missed]), [130, 0]);
+  assert.deepEqual(await feed(130, [3, 77, 129]).then(({ got, missed }) => [got, missed]), [127, 3]);
+  assert.deepEqual(await feed(7, [6]).then(({ got, missed }) => [got, missed]), [6, 1]);
+});
+test('when eTenders is down it gives up quickly', async () => {
+  const r = await feed(130, [], true); assert.equal(r.got, 0); assert.ok(r.calls < 40, r.calls); assert.ok(r.missed > 0);
+});

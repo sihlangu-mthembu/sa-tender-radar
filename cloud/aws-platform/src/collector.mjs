@@ -34,7 +34,7 @@ export const handler = async (event = {}) => {
   const days_back = clamp(event.days_back, 0, 90, 3);
   const days_until = clamp(event.days_until, Math.max(0, days_back - 14), days_back, Math.max(0, days_back - 14));   // 15 days at most fit in one run
   const r = await code({ days_back, days_until, include_all: true, client_industries: '', client_provinces: '',
-    client_cidb_grade: 0, shortlist_size: 1, page_size: 50, max_pages: 40 });
+    client_cidb_grade: 0, shortlist_size: 1, page_size: 50, max_pages: 40, rescue_until: Date.now() + 12 * 60e3 });
   const items = toItems(r.all || [], r.run_date);
   await save(items);
   const m = measure(items, r.skipped_pages);
@@ -44,7 +44,7 @@ export const handler = async (event = {}) => {
   for (const t of items) if (t.province === 'National / Unspecified') top[t.buyer] = (top[t.buyer] || 0) + 1;
   console.log(JSON.stringify({ unplaced_buyers: Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 40) }));
   const run = { ...m, days_back, finished_at: new Date().toISOString() };
-  if (!items.length) throw new Error(`No tenders in ${days_back + 1} days: eTenders is down or has changed. ${r.fetch_errors?.[0] || ''}`);
+  if (!items.length) throw new Error(`No tenders in ${days_back - days_until + 1} days: eTenders is down or has changed. ${r.fetch_errors?.[0] || ''}`);
   if (days_until === 0) await saveRun(run);
   return { ...run, unplaced: Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 25),
     letters: items.filter((t) => (t.notice_type || 'Tender') !== 'Tender').slice(0, 12).map((t) => [t.notice_type, t.title.slice(0, 90)]) };

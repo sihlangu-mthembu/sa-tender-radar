@@ -29,11 +29,16 @@ def get(path):
 
 
 lam = boto3.client("lambda", config=Config(read_timeout=890, retries={"max_attempts": 0}))
-if "--backfill" in sys.argv:          # two months, oldest first, ten days at a time
-    for start in range(63, 3, -10):
-        r = lam.invoke(FunctionName="ai-tender-radar-collector", Payload=json.dumps({"days_back": start, "days_until": start - 9}))
-        old = json.loads(r["Payload"].read())
-        print(f"days {start} to {start - 9} ago:", old.get("Saved", old), "saved,", old.get("NotTenders"), "letters,", old.get("SkippedPages"), "pages missed", flush=True)
+def stretch(start):
+    r = lam.invoke(FunctionName="ai-tender-radar-collector", Payload=json.dumps({"days_back": start, "days_until": start - 3}))
+    return start, json.loads(r["Payload"].read())
+
+
+if "--backfill" in sys.argv:          # two months, four days at a time, three at once
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(3) as pool:
+        for start, old in pool.map(stretch, range(59, 3, -4)):
+            print(f"days {start} to {start - 3} ago:", old.get("Saved", str(old)[:200]), "saved,", old.get("SkippedPages"), "damaged", flush=True)
 r = lam.invoke(FunctionName="ai-tender-radar-collector", Payload=json.dumps({"days_back": 3}))
 run = json.loads(r["Payload"].read())
 check("the collector ran", "FunctionError" not in r, json.dumps({k: v for k, v in run.items() if k not in ('unplaced', 'letters')})[:500])

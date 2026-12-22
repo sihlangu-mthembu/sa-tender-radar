@@ -1,6 +1,8 @@
 """Export saved tenders from DynamoDB to S3 for the SageMaker pipeline.
 
-Label: the category the BUYER chose on eTenders (procurement_category). Text: title + description.
+Label: the category the BUYER chose on eTenders (goods, services or works), untouched. Until 22 December 2026 the label
+was procurement_category, where our own keyword rule had set "Consultancy": the model was partly marked on that rule.
+Letters about finished tenders are left out. Text: title, description and buyer.
 Split by time, not at random: train on older tenders, test on the newest 20% of days, so the score reflects
 tenders the model has never seen. Rare categories (< MIN_PER_CLASS examples) are left out rather than guessed.
 
@@ -16,9 +18,9 @@ from collections import Counter
 import boto3
 
 MIN_PER_CLASS = int(os.environ.get("MIN_PER_CLASS", "15"))
-TABLE = os.environ.get("TENDERS_TABLE", "tender-radar-tenders")
+TABLE = os.environ.get("TENDERS_TABLE", "ai-tender-radar")
 REGION = os.environ.get("TENDERS_REGION", "eu-north-1")
-FIELDS = ["ocid", "day", "title", "description", "buyer", "procurement_category", "industry_primary"]
+FIELDS = ["ocid", "day", "title", "description", "buyer", "buyer_type"]
 
 
 def scan():
@@ -35,7 +37,9 @@ def scan():
 def build(items):
     rows = []
     for i in items:
-        cat = str(i.get("procurement_category") or "").strip()
+        cat = str(i.get("buyer_category") or "").strip().lower()
+        if i.get("day") == "run" or (i.get("notice_type") or "Tender") != "Tender":
+            continue
         text = f"{i.get('title', '')}. {i.get('description', '')}".strip()
         if len(text) < 15:
             continue
@@ -48,11 +52,15 @@ def build(items):
     cut = days[int(len(days) * 0.8)] if len(days) >= 5 else None
     train = [r for r in labelled if cut is None or r["day"] < cut]
     test = [r for r in labelled if cut is not None and r["day"] >= cut]
-    recent_days = set(days[-7:])
-    score = [r for r in labelled if r["day"] in recent_days]
+    train.sort(key=lambda r: (r["day"], r["ocid"]))
+    seen = {(r["title"].lower(), r["buyer"].lower()) for r in train}          # a re-advert is not a fair test question
+    repeats = len(test)
+    test = [r for r in test if (r["title"].lower(), r["buyer"].lower()) not in seen]
+    repeats -= len(test)
+    score = test                                                               # only tenders the model has not seen
     stats = {"tenders": len(items), "usable_text": len(rows), "labelled": len(labelled), "classes": len(keep),
              "class_counts": dict(counts.most_common()), "dropped_rare_classes": sorted(set(counts) - keep),
-             "train": len(train), "test": len(test), "split_day": cut, "first_day": days[0] if days else None,
+             "train": len(train), "repeats_removed_from_test": repeats, "test": len(test), "split_day": cut, "first_day": days[0] if days else None,
              "last_day": days[-1] if days else None, "score": len(score)}
     return train, test, score, stats
 

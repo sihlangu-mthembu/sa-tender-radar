@@ -155,7 +155,7 @@ Resources:
   PagesAlarm:
     Type: AWS::CloudWatch::Alarm
     Condition: Alarms
-    Properties: {AlarmName: ai-tender-radar-pages-missed, AlarmDescription: "eTenders pages failed two days running: tenders may be missing", Namespace: TenderRadar, MetricName: SkippedPages, Statistic: Maximum, Period: 86400, EvaluationPeriods: 2, Threshold: 1, ComparisonOperator: GreaterThanOrEqualToThreshold, TreatMissingData: notBreaching, AlarmActions: [!ImportValue ai-platform-alerts]}
+    Properties: {AlarmName: ai-tender-radar-pages-missed, AlarmDescription: "Over 20 tenders could not be read, two days running", Namespace: TenderRadar, MetricName: SkippedPages, Statistic: Maximum, Period: 86400, EvaluationPeriods: 2, Threshold: 20, ComparisonOperator: GreaterThanOrEqualToThreshold, TreatMissingData: notBreaching, AlarmActions: [!ImportValue ai-platform-alerts]}
   ClassifierAlarm:                           # drift: the feed or its wording has changed, so provinces stop being recognised
     Type: AWS::CloudWatch::Alarm
     Condition: Alarms
