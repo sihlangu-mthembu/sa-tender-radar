@@ -203,7 +203,8 @@ const code = async (inputs) => {
     if (/disposal|lease|rental of/.test(text)) return "Disposal / Lease";
     return t.category || t.mainProcurementCategory || "Unspecified";
   }
-  const releases = await fetchReleases(inputs);
+  const saved = Array.isArray(inputs.saved_rows) ? inputs.saved_rows : null;
+  const releases = saved ? [] : await fetchReleases(inputs);
   const today = /* @__PURE__ */ new Date();
   const seen = /* @__PURE__ */ new Set();
   const rows = [];
@@ -260,6 +261,19 @@ const code = async (inputs) => {
       contact: t.contactPerson && (t.contactPerson.email || t.contactPerson.name) || "",
       source_url: r.ocid ? `https://ocds-api.etenders.gov.za/api/OCDSReleases/release/${r.ocid}` : "",
       description: description.slice(0, 1500)
+    });
+  }
+  for (const t of saved || []) {
+    const daysLeft = t.closing_date ? Math.ceil((new Date(t.closing_date).getTime() - today.getTime()) / 864e5) : null;
+    rows.push({
+      industries_all: "",
+      cidb_grade: "",
+      first_document_url: "",
+      source_url: "",
+      requirement_flags: "",
+      ...t,
+      days_left: daysLeft,
+      urgency: urgency(daysLeft)
     });
   }
   rows.sort((a, b) => (a.days_left ?? 9999) - (b.days_left ?? 9999));
@@ -340,7 +354,7 @@ const code = async (inputs) => {
   };
   return {
     run_date: today.toISOString().slice(0, 10),
-    fetched: releases.length,
+    fetched: saved ? rows.length : releases.length,
     open_count: open.length,
     shortlist_count: shortlist.length,
     skipped_pages: FETCH_ERRORS.length,

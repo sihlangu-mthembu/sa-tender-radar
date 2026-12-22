@@ -1,0 +1,58 @@
+name: deploy-aws
+# Tests on every change; deploys from the Actions page or on a commit to main that says [deploy].
+# No keys are stored: GitHub signs in to AWS with a short-lived OIDC token that only main of this repo can get.
+on:
+  push:
+    branches: [main]
+    paths: ["cloud/aws-platform/**", "cloud/core/**", "dashboard/**", ".github/workflows/deploy-aws.yml"]
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+concurrency: deploy-aws
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GO: ${{ vars.AWS_DEPLOY_ROLE_ARN != '' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy]')) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Test and package
+        run: |
+          set -euo pipefail
+          bash cloud/aws-platform/package.sh
+          (cd cloud/aws-platform && npm ci --silent --no-audit --no-fund && npm test)
+          pip install -q cfn-lint boto3 && cfn-lint cloud/aws-platform/template.yaml
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: env.GO == 'true'
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Deploy
+        if: env.GO == 'true'
+        run: |
+          set -euo pipefail
+          account=$(aws sts get-caller-identity --query Account --output text); echo "::add-mask::$account"
+          bucket=ai-deploy-artifacts-$account; key=tender-radar/$GITHUB_SHA.zip
+          aws s3 cp --only-show-errors build/tender-radar.zip "s3://$bucket/$key"
+          deploy() {
+            if ! aws cloudformation deploy --stack-name ai-tender-radar --template-file cloud/aws-platform/template.yaml \
+                --role-arn "arn:aws:iam::$account:role/ai-cfn-exec" --capabilities CAPABILITY_NAMED_IAM \
+                --no-fail-on-empty-changeset --parameter-overrides CodeBucket="$bucket" CodeKey="$key" AlarmsOn="$1" \
+                --tags project=ai-platform owner=ai-enablement cost-centre=tender-radar; then
+              aws cloudformation describe-stack-events --stack-name ai-tender-radar --output table \
+                --query "StackEvents[?contains(ResourceStatus,'FAILED')].[LogicalResourceId,ResourceStatusReason]"
+              exit 1
+            fi
+          }
+          if aws cloudformation describe-stacks --stack-name ai-tender-radar >/dev/null 2>&1; then
+            deploy true; python cloud/aws-platform/live_check.py
+          else        # first time: data first, then the alarms that expect it
+            deploy false; python cloud/aws-platform/live_check.py --backfill; deploy true
+          fi

@@ -156,7 +156,9 @@ export const code = async (inputs: any) => {
   }
 
   // ---------- Flatten input into a list of OCDS releases ----------
-  const releases = await fetchReleases(inputs);
+  // The AWS API scores tenders its daily collector already saved, so it passes them in and skips the slow fetch.
+  const saved: any[] | null = Array.isArray(inputs.saved_rows) ? inputs.saved_rows : null;
+  const releases = saved ? [] : await fetchReleases(inputs);
 
   // ---------- Map each release to a row ----------
   const today = new Date();
@@ -227,6 +229,11 @@ export const code = async (inputs: any) => {
     });
   }
 
+  for (const t of saved || []) {
+    const daysLeft = t.closing_date ? Math.ceil((new Date(t.closing_date).getTime() - today.getTime()) / 86400000) : null;
+    rows.push({ industries_all: '', cidb_grade: '', first_document_url: '', source_url: '', requirement_flags: '', ...t,
+      days_left: daysLeft, urgency: urgency(daysLeft) });
+  }
   // Open tenders first, soonest closing at the top
   rows.sort((a, b) => (a.days_left ?? 9999) - (b.days_left ?? 9999));
   const open = rows.filter((r) => r.days_left === null || r.days_left >= 0);
@@ -275,7 +282,7 @@ export const code = async (inputs: any) => {
     by_buyer_type: countBy('buyer_type'),
     closing_within_7_days: open.filter((t) => t.days_left !== null && t.days_left <= 7).length,
   };
-  return { run_date: today.toISOString().slice(0, 10), fetched: releases.length, open_count: open.length,
+  return { run_date: today.toISOString().slice(0, 10), fetched: saved ? rows.length : releases.length, open_count: open.length,
     shortlist_count: shortlist.length, skipped_pages: FETCH_ERRORS.length, fetch_errors: FETCH_ERRORS.slice(0, 5),
     client_profile: { industries: profile.industries.join(', '), provinces: profile.provinces.join(', '), cidb: profile.cidb },
     stats, shortlist, ...(inputs.include_all ? { all: rows } : {}) };

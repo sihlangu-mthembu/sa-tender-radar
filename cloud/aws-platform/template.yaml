@@ -1,0 +1,154 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: SA Tender Radar - daily tender collector, scored shortlist and history API, dashboard (Lambda, DynamoDB, API Gateway, EventBridge)
+Parameters:
+  CodeBucket: {Type: String}
+  CodeKey: {Type: String}
+  AlarmsOn: {Type: String, AllowedValues: ["true", "false"], Default: "true", Description: "Off for the very first deploy, until there is data"}
+Conditions:
+  Alarms: !Equals [!Ref AlarmsOn, "true"]
+Resources:
+
+  Tenders:                                   # public notices, one partition per publication day
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Metadata: {checkov: {skip: [{id: CKV_AWS_119, comment: "Public tender notices, encrypted with the AWS-owned key"}]}}
+    Properties:
+      TableName: ai-tender-radar
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: day, AttributeType: S}, {AttributeName: ocid, AttributeType: S}]
+      KeySchema: [{AttributeName: day, KeyType: HASH}, {AttributeName: ocid, KeyType: RANGE}]
+      PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: true}
+
+  CollectorLogs:
+    Type: AWS::Logs::LogGroup
+    Metadata: {checkov: {skip: [{id: CKV_AWS_158, comment: "Counts and public addresses only"}, {id: CKV_AWS_338, comment: "90 days is enough"}]}}
+    Properties: {LogGroupName: ai-tender-radar-collector, RetentionInDays: 90}
+  WebLogs:
+    Type: AWS::Logs::LogGroup
+    Metadata: {checkov: {skip: [{id: CKV_AWS_158, comment: "Counts and public addresses only"}, {id: CKV_AWS_338, comment: "90 days is enough"}]}}
+    Properties: {LogGroupName: ai-tender-radar-web, RetentionInDays: 90}
+  AccessLogs:
+    Type: AWS::Logs::LogGroup
+    Metadata: {checkov: {skip: [{id: CKV_AWS_158, comment: "No visitor addresses are logged"}, {id: CKV_AWS_338, comment: "30 days is enough"}]}}
+    Properties: {LogGroupName: ai-tender-radar-access, RetentionInDays: 30}
+
+  CollectorRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: ai-tender-radar-collector
+      PermissionsBoundary: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/ai-workload-boundary
+      AssumeRolePolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: "sts:AssumeRole"}]}
+      Policies:
+        - PolicyName: collect
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - {Sid: SaveTenders, Effect: Allow, Action: ["dynamodb:BatchWriteItem", "dynamodb:PutItem"], Resource: !GetAtt Tenders.Arn}
+              - {Sid: OwnLogs, Effect: Allow, Action: ["logs:CreateLogStream", "logs:PutLogEvents"], Resource: !GetAtt CollectorLogs.Arn}
+              - {Sid: Trace, Effect: Allow, Action: ["xray:PutTraceSegments", "xray:PutTelemetryRecords"], Resource: "*"}
+  WebRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: ai-tender-radar-web
+      PermissionsBoundary: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/ai-workload-boundary
+      AssumeRolePolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: "sts:AssumeRole"}]}
+      Policies:
+        - PolicyName: read
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - {Sid: ReadTendersOnly, Effect: Allow, Action: ["dynamodb:Query", "dynamodb:GetItem"], Resource: !GetAtt Tenders.Arn}
+              - {Sid: OwnLogs, Effect: Allow, Action: ["logs:CreateLogStream", "logs:PutLogEvents"], Resource: !GetAtt WebLogs.Arn}
+              - {Sid: Trace, Effect: Allow, Action: ["xray:PutTraceSegments", "xray:PutTelemetryRecords"], Resource: "*"}
+
+  Collector:
+    Type: AWS::Lambda::Function
+    Metadata: {checkov: {skip: [{id: CKV_AWS_115, comment: "New accounts can't reserve concurrency; it runs once a day"}, {id: CKV_AWS_116, comment: "An alarm reports failures; the next run collects the missed days"}, {id: CKV_AWS_117, comment: "No VPC by design"}, {id: CKV_AWS_173, comment: "No secrets"}]}}
+    Properties:
+      FunctionName: ai-tender-radar-collector
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: collector.handler
+      Role: !GetAtt CollectorRole.Arn
+      Code: {S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey}
+      Timeout: 900                           # eTenders is slow, and pages are retried
+      MemorySize: 512
+      TracingConfig: {Mode: Active}
+      LoggingConfig: {LogGroup: !Ref CollectorLogs}
+      Environment: {Variables: {TABLE_NAME: !Ref Tenders}}
+  Web:
+    Type: AWS::Lambda::Function
+    Metadata: {checkov: {skip: [{id: CKV_AWS_115, comment: "New accounts can't reserve concurrency; the API is throttled"}, {id: CKV_AWS_116, comment: "Synchronous only"}, {id: CKV_AWS_117, comment: "No VPC by design"}, {id: CKV_AWS_173, comment: "No secrets"}]}}
+    Properties:
+      FunctionName: ai-tender-radar-web
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: app.handler
+      Role: !GetAtt WebRole.Arn
+      Code: {S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey}
+      Timeout: 28
+      MemorySize: 512
+      TracingConfig: {Mode: Active}
+      LoggingConfig: {LogGroup: !Ref WebLogs}
+      Environment: {Variables: {TABLE_NAME: !Ref Tenders}}
+
+  Daily:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: ai-tender-radar-daily
+      Description: 06:00 South African time, every day
+      ScheduleExpression: cron(0 4 * * ? *)
+      Targets: [{Id: collector, Arn: !GetAtt Collector.Arn, Input: "{}", RetryPolicy: {MaximumRetryAttempts: 2, MaximumEventAgeInSeconds: 7200}}]
+  DailyMayInvoke:
+    Type: AWS::Lambda::Permission
+    Properties: {FunctionName: !Ref Collector, Action: "lambda:InvokeFunction", Principal: events.amazonaws.com, SourceArn: !GetAtt Daily.Arn}
+
+  Api:                                       # public on purpose: read-only, public data, throttled, and it can't reach a model
+    Type: AWS::ApiGatewayV2::Api
+    Properties: {Name: ai-tender-radar, ProtocolType: HTTP, Description: "SA Tender Radar dashboard and API"}
+  ApiToWeb:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties: {ApiId: !Ref Api, IntegrationType: AWS_PROXY, IntegrationUri: !GetAtt Web.Arn, PayloadFormatVersion: "2.0", TimeoutInMillis: 29000}
+  ApiRoot:
+    Type: AWS::ApiGatewayV2::Route
+    Metadata: {checkov: {skip: [{id: CKV_AWS_309, comment: "Public, read-only, public data; throttled below"}]}}
+    Properties: {ApiId: !Ref Api, RouteKey: "GET /", AuthorizationType: NONE, Target: !Sub "integrations/${ApiToWeb}"}
+  ApiAll:
+    Type: AWS::ApiGatewayV2::Route
+    Metadata: {checkov: {skip: [{id: CKV_AWS_309, comment: "Public, read-only, public data; throttled below"}]}}
+    Properties: {ApiId: !Ref Api, RouteKey: "GET /{proxy+}", AuthorizationType: NONE, Target: !Sub "integrations/${ApiToWeb}"}
+  ApiStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings: {ThrottlingRateLimit: 5, ThrottlingBurstLimit: 15}      # protects the account's 10 functions at a time
+      AccessLogSettings: {DestinationArn: !GetAtt AccessLogs.Arn, Format: '{"time":"$context.requestTime","path":"$context.path","status":"$context.status","ms":"$context.responseLatency"}'}
+  ApiMayInvoke:
+    Type: AWS::Lambda::Permission
+    Properties: {FunctionName: !Ref Web, Action: "lambda:InvokeFunction", Principal: apigateway.amazonaws.com, SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/*"}
+
+  StoppedAlarm:                              # no data at all also counts: it catches a schedule that stops running
+    Type: AWS::CloudWatch::Alarm
+    Condition: Alarms
+    Properties: {AlarmName: ai-tender-radar-stopped, AlarmDescription: "No tenders were saved in the last day", Namespace: TenderRadar, MetricName: Saved, Statistic: Sum, Period: 86400, EvaluationPeriods: 1, Threshold: 1, ComparisonOperator: LessThanThreshold, TreatMissingData: breaching, AlarmActions: [!ImportValue ai-platform-alerts]}
+  PagesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Alarms
+    Properties: {AlarmName: ai-tender-radar-pages-missed, AlarmDescription: "eTenders pages failed two days running: tenders may be missing", Namespace: TenderRadar, MetricName: SkippedPages, Statistic: Maximum, Period: 86400, EvaluationPeriods: 2, Threshold: 1, ComparisonOperator: GreaterThanOrEqualToThreshold, TreatMissingData: notBreaching, AlarmActions: [!ImportValue ai-platform-alerts]}
+  ClassifierAlarm:                           # drift: the feed or its wording has changed, so provinces stop being recognised
+    Type: AWS::CloudWatch::Alarm
+    Condition: Alarms
+    Properties: {AlarmName: ai-tender-radar-classifier-drift, AlarmDescription: "Over 60% of tenders got no province: the feed or its wording has changed", Namespace: TenderRadar, MetricName: ProvinceUnknownPct, Statistic: Average, Period: 86400, EvaluationPeriods: 2, Threshold: 60, ComparisonOperator: GreaterThanThreshold, TreatMissingData: notBreaching, AlarmActions: [!ImportValue ai-platform-alerts]}
+  WebErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Alarms
+    Properties: {AlarmName: ai-tender-radar-web-errors, AlarmDescription: "The site or API returned errors", Namespace: AWS/ApiGateway, MetricName: 5xx, Dimensions: [{Name: ApiId, Value: !Ref Api}], Statistic: Sum, Period: 900, EvaluationPeriods: 1, Threshold: 5, ComparisonOperator: GreaterThanOrEqualToThreshold, TreatMissingData: notBreaching, AlarmActions: [!ImportValue ai-platform-alerts]}
+  TrafficAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Alarms
+    Properties: {AlarmName: ai-tender-radar-traffic, AlarmDescription: "Over 5,000 requests in an hour: someone may be running up the bill", Namespace: AWS/ApiGateway, MetricName: Count, Dimensions: [{Name: ApiId, Value: !Ref Api}], Statistic: Sum, Period: 3600, EvaluationPeriods: 1, Threshold: 5000, ComparisonOperator: GreaterThanThreshold, TreatMissingData: notBreaching, AlarmActions: [!ImportValue ai-platform-alerts]}
+Outputs:
+  Url: {Description: Dashboard and API, Value: !GetAtt Api.ApiEndpoint}

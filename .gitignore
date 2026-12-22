@@ -9,3 +9,5 @@ build/
 infra/.terraform/
 infra/tfplan
 infra/.terraform.lock.hcl
+cloud/aws-platform/src/core/
+cloud/aws-platform/src/site/
