@@ -6,7 +6,7 @@ import { clamp, save, saveRun } from './store.mjs';
 const KEEP = ['tender_id', 'reference', 'ocid', 'title', 'buyer', 'buyer_type', 'province', 'procurement_category',
   'industry_primary', 'industries_all', 'cidb_grade', 'value_zar', 'value_band', 'published', 'closing_date',
   'briefing_compulsory', 'briefing_date', 'briefing_venue', 'requirement_flags', 'document_count', 'documents',
-  'first_document_url', 'source_url', 'description'];
+  'first_document_url', 'source_url', 'description', 'notice_type'];
 
 export function toItems(rows, runDate, now = new Date().toISOString()) {
   const items = new Map();
@@ -23,7 +23,10 @@ export function toItems(rows, runDate, now = new Date().toISOString()) {
 /** Numbers CloudWatch turns into metrics. The alarms and the quality trend read these. */
 export function measure(rows, skipped) {
   const pct = (f) => (rows.length ? Math.round((1000 * rows.filter(f).length) / rows.length) / 10 : 0);
-  return { Saved: rows.length, SkippedPages: skipped, ProvinceUnknownPct: pct((t) => t.province === 'National / Unspecified'),
+  const muni = rows.filter((t) => t.buyer_type === 'Municipality / Metro');
+  return { Saved: rows.length, SkippedPages: skipped, NotTenders: rows.filter((t) => (t.notice_type || 'Tender') !== 'Tender').length,
+    MunicipalityUnplacedPct: muni.length ? Math.round((1000 * muni.filter((t) => t.province === 'National / Unspecified').length) / muni.length) / 10 : 0,
+    ProvinceUnknownPct: pct((t) => t.province === 'National / Unspecified'),
     IndustryOtherPct: pct((t) => t.industry_primary === 'Other'), NoClosingDatePct: pct((t) => !t.closing_date) };
 }
 
@@ -36,8 +39,12 @@ export const handler = async (event = {}) => {
   const m = measure(items, r.skipped_pages);
   console.log(JSON.stringify({ _aws: { Timestamp: Date.now(), CloudWatchMetrics: [{ Namespace: 'TenderRadar', Dimensions: [[]],
     Metrics: Object.keys(m).map((Name) => ({ Name })) }] }, ...m, days_back, errors: r.fetch_errors }));
+  const top = {};
+  for (const t of items) if (t.province === 'National / Unspecified') top[t.buyer] = (top[t.buyer] || 0) + 1;
+  console.log(JSON.stringify({ unplaced_buyers: Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 40) }));
   const run = { ...m, days_back, finished_at: new Date().toISOString() };
   if (!items.length) throw new Error(`No tenders in ${days_back + 1} days: eTenders is down or has changed. ${r.fetch_errors?.[0] || ''}`);
   await saveRun(run);
-  return run;
+  return { ...run, unplaced: Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 25),
+    letters: items.filter((t) => (t.notice_type || 'Tender') !== 'Tender').slice(0, 12).map((t) => [t.notice_type, t.title.slice(0, 90)]) };
 };

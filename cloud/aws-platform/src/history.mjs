@@ -7,7 +7,7 @@ export async function history(q = {}, read = readDays) {
   const days = clamp(q.days, 1, 90, 30);
   const limit = clamp(q.limit, 1, 200, 50);
   const window = dates(days);
-  const all = await read(window);
+  const all = (await read(window)).filter((t) => q.letters === '1' || (t.notice_type || 'Tender') === 'Tender');
   const hits = all.filter((t) => has(t.province, q.province) && has(t.industries_all || t.industry_primary, q.industry)
     && has(t.buyer, q.buyer) && has(`${t.title} ${t.description} ${t.reference}`, q.q));
   const count = (k) => Object.entries(hits.reduce((a, t) => ((a[t[k] || 'Unknown'] = (a[t[k] || 'Unknown'] || 0) + 1), a), {}))

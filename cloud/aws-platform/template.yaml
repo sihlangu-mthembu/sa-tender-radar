@@ -159,7 +159,7 @@ Resources:
   ClassifierAlarm:                           # drift: the feed or its wording has changed, so provinces stop being recognised
     Type: AWS::CloudWatch::Alarm
     Condition: Alarms
-    Properties: {AlarmName: ai-tender-radar-classifier-drift, AlarmDescription: "Over 60% of tenders got no province: the feed or its wording has changed", Namespace: TenderRadar, MetricName: ProvinceUnknownPct, Statistic: Average, Period: 86400, EvaluationPeriods: 2, Threshold: 60, ComparisonOperator: GreaterThanThreshold, TreatMissingData: notBreaching, AlarmActions: [!ImportValue ai-platform-alerts]}
+    Properties: {AlarmName: ai-tender-radar-classifier-drift, AlarmDescription: "Over a quarter of municipal tenders got no province: the feed or its wording has changed", Namespace: TenderRadar, MetricName: MunicipalityUnplacedPct, Statistic: Average, Period: 86400, EvaluationPeriods: 2, Threshold: 25, ComparisonOperator: GreaterThanThreshold, TreatMissingData: notBreaching, AlarmActions: [!ImportValue ai-platform-alerts]}
   WebErrorsAlarm:
     Type: AWS::CloudWatch::Alarm
     Condition: Alarms

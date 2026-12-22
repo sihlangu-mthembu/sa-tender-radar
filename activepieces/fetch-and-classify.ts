@@ -119,6 +119,40 @@ export const code = async (inputs: any) => {
   const allMatches = (text: string, dict: Record<string, string[]>) =>
     Object.entries(dict).filter(([, words]) => words.some((w) => has(text, w))).map(([label]) => label);
 
+  // The feed has no province field, so a municipality is looked up by name. Only used when the buyer is one:
+  // "Richmond" or "George" in a description could be anything. Two are called Emalahleni; the Eastern Cape one says so.
+  const MUNICIPALITIES: Record<string, string[]> = {
+    'Eastern Cape': ['winnie madikizela-mandela', 'king sabata dalindyebo', 'sundays river valley', 'nelson mandela bay', 'blue crane route', 'dr beyers naude', 'inxuba yethemba', 'raymond mhlaba', 'sarah baartman', 'enoch mgijima', 'intsika yethu', 'port st johns', 'walter sisulu', 'buffalo city', 'ingquza hill', 'alfred nzo', 'chris hani', 'dr ab xuma', 'ntabankulu', 'o.r. tambo', 'sakhisizwe', 'amahlathi', 'great kei', 'joe gqabi', 'kou-kamma', 'matatiele', 'umzimvubu', 'amathole', 'elundini', 'koukamma', 'mhlontlo', 'ngqushwa', 'nyandeni', 'or tambo', 'engcobo', 'mbhashe', 'mbizana', 'ndlambe', 'makana', 'mnquma', 'kouga', 'senqu'],
+    'Free State': ['thabo mofutsanyana', 'maluti a phofung', 'maluti-a-phofung', 'lejweleputswa', 'fezile dabi', 'masilonyana', 'metsimaholo', 'matjhabeng', 'tswelopele', 'dihlabeng', 'letsemeng', 'phumelela', 'kopanong', 'mangaung', 'mantsopa', 'mohokare', 'nketoana', 'tokologo', 'moqhaka', 'ngwathe', 'setsoto', 'xhariep', 'mafube', 'nala'],
+    'Gauteng': ['city of johannesburg', 'rand west city', 'mogale city', 'ekurhuleni', 'west rand', 'emfuleni', 'merafong', 'sedibeng', 'midvaal', 'tshwane', 'lesedi'],
+    'KwaZulu-Natal': ['dr nkosazana dlamini zuma', 'inkosi langalibalele', 'big five hlabisa', 'umhlabuyalingana', 'greater kokstad', 'king cetshwayo', 'umgungundlovu', 'mkhambathini', 'ray nkonyeni', 'umkhanyakude', 'umuziwabantu', 'alfred duma', 'harry gwala', 'mthonjaneni', 'ubuhlebezwe', 'dannhauser', 'okhahlamba', 'umhlathuze', 'umzimkhulu', 'umzinyathi', 'abaqulusi', 'ethekwini', 'kwadukuza', 'maphumulo', 'mtubatuba', 'newcastle', 'umshwathi', 'uphongolo', 'endumeni', 'impendle', 'msunduzi', 'richmond', 'umfolozi', 'umlalazi', 'uthukela', 'zululand', 'amajuba', 'mandeni', 'mpofana', 'ndwedwe', 'nkandla', 'nongoma', 'umngeni', 'umzumbe', 'edumbe', 'ilembe', 'jozini', 'msinga', 'nquthu', 'ulundi', 'umdoni', 'umvoti', 'ugu'],
+    'Limpopo': ['elias motsoaledi', 'collins chabane', 'greater tzaneen', 'ephraim mogale', 'greater giyani', 'greater letaba', 'lepelle nkumpi', 'lepelle-nkumpi', 'makhuduthamaga', 'ba-phalaborwa', 'mogalakwena', 'sekhukhune', 'thabazimbi', 'bela-bela', 'capricorn', 'fetakgomo', 'lephalale', 'modimolle', 'polokwane', 'thulamela', 'waterberg', 'blouberg', 'maruleng', 'molemole', 'makhado', 'mopani', 'musina', 'vhembe'],
+    'Mpumalanga': ['dr pixley ka isaka seme', 'chief albert luthuli', 'city of mbombela', 'thembisile hani', 'bushbuckridge', 'steve tshwete', 'victor khanye', 'dr js moroka', 'gert sibande', 'govan mbeki', 'lekwa', 'thaba chweu', 'dipaleseng', 'emakhazeni', 'emalahleni', 'msukaligwa', 'ehlanzeni', 'nkangala', 'mkhondo', 'nkomazi'],
+    'North West': ['dr ruth segomotsi mompati', 'ngaka modiri molema', 'city of matlosana', 'dr kenneth kaunda', 'ramotshere moiloa', 'kagisano-molopo', 'kgetlengrivier', 'maquassi hills', 'greater taung', 'lekwa teemane', 'lekwa-teemane', 'moses kotane', 'ditsobotla', 'rustenburg', 'matlosana', 'bojanala', 'jb marks', 'kagisano', 'madibeng', 'mahikeng', 'moretele', 'tswaing', 'mamusa', 'naledi', 'ratlou'],
+    'Northern Cape': ['john taolo gaetsewe', 'karoo hoogland', 'pixley ka seme', 'dawid kruiper', 'frances baard', 'ga-segonyana', 'joe morolong', 'renosterberg', 'richtersveld', 'sol plaatjie', 'kgatelopele', 'sol plaatje', 'thembelihle', 'tsantsabane', 'dikgatlong', 'emthanjeni', 'kai !garib', 'kamiesberg', 'siyathemba', 'z f mgcawu', 'kai garib', 'kareeberg', 'nama khoi', 'siyancuma', 'umsobomvu', 'zf mgcawu', 'gamagara', 'magareng', 'phokwane', 'khai ma', 'khai-ma', 'namakwa', '!kheis', 'hantam', 'ubuntu'],
+    'Western Cape': ['city of cape town', 'theewaterskloof', 'cape winelands', 'beaufort west', 'breede valley', 'central karoo', 'prince albert', 'cape agulhas', 'garden route', 'saldanha bay', 'stellenbosch', 'drakenstein', 'bergrivier', 'laingsburg', 'mossel bay', 'oudtshoorn', 'overstrand', 'swellendam', 'west coast', 'witzenberg', 'cederberg', 'kannaland', 'langeberg', 'matzikama', 'swartland', 'hessequa', 'overberg', 'george', 'knysna', 'bitou'],
+  };
+  function buyerProvince(buyer: string): string | null {
+    const b = lc(buyer);
+    if (!/municipality|metro|\bcity of\b/.test(b)) return null;
+    if (b.includes('eastern cape')) return 'Eastern Cape';
+    let best: [number, string] | null = null;                       // longest name wins: "lekwa-teemane" before "lekwa"
+    for (const [prov, names] of Object.entries(MUNICIPALITIES))
+      for (const n of names) if (b.includes(n) && (!best || n.length > best[0])) best = [n.length, prov];
+    return best && best[1];
+  }
+  // eTenders publishes letters about finished tenders alongside new ones, all with an empty status.
+  const NOTICES: [string, RegExp][] = [
+    ['Award or regret', /\bregret(s|ted)?\b|notice of award|award(ed)? (notice|notification|letter)|notification of award|intention to award|intent to award|(tender|bid|contract) (was |has been |is )?awarded/],
+    ['Validity extension', /validity.{0,25}exten|exten.{0,30}validity|\bvalidity\b.{0,12}letter/],
+    ['Cancelled', /\bcancel(l?ed|lation)\b/],
+    ['Bids received', /(publication|list|names|register|schedule) of (the )?(bidder|tenderer|bid|respondent)|bid(ders)? (opening )?register|(bids|tenders) received/],
+  ];
+  function noticeType(text: string): string {
+    if (/re-?advert|re-?issue/.test(text)) return 'Tender';          // "re-advert of cancelled bid" is a new chance
+    for (const [label, re] of NOTICES) if (re.test(text)) return label;
+    return 'Tender';
+  }
   function findProvince(...candidates: any[]) {
     const text = lc(candidates.filter(Boolean).join(' '));
     for (const p of PROVINCES) if (text.includes(lc(p))) return p;
@@ -202,7 +236,8 @@ export const code = async (inputs: any) => {
         title,
         buyer,
         buyer_type: firstMatch(lc(buyer), BUYER_TYPES, 'Other public body'),
-        province: findProvince(t.province, t.deliveryLocation, buyer, description),
+        province: buyerProvince(buyer) || findProvince(t.province, t.deliveryLocation, buyer, description),
+      notice_type: noticeType(text),
         delivery_location: t.deliveryLocation || '',
         procurement_category: procurementCategory(t, text, cats),
         procurement_method: t.procurementMethodDetails || t.procurementMethod || '',
@@ -236,7 +271,8 @@ export const code = async (inputs: any) => {
   }
   // Open tenders first, soonest closing at the top
   rows.sort((a, b) => (a.days_left ?? 9999) - (b.days_left ?? 9999));
-  const open = rows.filter((r) => r.days_left === null || r.days_left >= 0);
+  const isTender = (r: any) => (r.notice_type || 'Tender') === 'Tender';
+  const open = rows.filter((r) => isTender(r) && (r.days_left === null || r.days_left >= 0));
 
   // ---------- Client-fit scoring (rule-based, transparent) ----------
   const list = (v: any) => (v ? String(v).split(',').map((x) => x.trim().toLowerCase()).filter(Boolean) : []);
@@ -282,7 +318,7 @@ export const code = async (inputs: any) => {
     by_buyer_type: countBy('buyer_type'),
     closing_within_7_days: open.filter((t) => t.days_left !== null && t.days_left <= 7).length,
   };
-  return { run_date: today.toISOString().slice(0, 10), fetched: saved ? rows.length : releases.length, open_count: open.length,
+  return { run_date: today.toISOString().slice(0, 10), fetched: saved ? rows.length : releases.length, open_count: open.length, not_tenders: rows.filter((r) => !isTender(r)).length,
     shortlist_count: shortlist.length, skipped_pages: FETCH_ERRORS.length, fetch_errors: FETCH_ERRORS.slice(0, 5),
     client_profile: { industries: profile.industries.join(', '), provinces: profile.provinces.join(', '), cidb: profile.cidb },
     stats, shortlist, ...(inputs.include_all ? { all: rows } : {}) };

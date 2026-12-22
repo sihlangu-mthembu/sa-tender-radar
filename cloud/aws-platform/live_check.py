@@ -32,7 +32,8 @@ def get(path):
 lam = boto3.client("lambda", config=Config(read_timeout=890, retries={"max_attempts": 0}))
 r = lam.invoke(FunctionName="ai-tender-radar-collector", Payload=json.dumps({"days_back": DAYS}))
 run = json.loads(r["Payload"].read())
-check("the collector ran", "FunctionError" not in r, json.dumps(run)[:400])
+check("the collector ran", "FunctionError" not in r, json.dumps({k: v for k, v in run.items() if k not in ('unplaced', 'letters')})[:500])
+print("no province:", json.dumps(run.get("unplaced")), "\nleft out:", json.dumps(run.get("letters"), indent=0))
 if not bad:
     check("it saved tenders", run["Saved"] > 0)
 code, body, h, _ = get("/health")
@@ -52,6 +53,8 @@ check("best fit first", [t["fit_score"] for t in picks] == sorted((t["fit_score"
 code, body, _, secs = get("/history?days=14&province=Gauteng&limit=5")
 g = json.loads(body)
 check("history filters by province", code == 200 and g["matched"] > 0 and all(t["province"] == "Gauteng" for t in g["tenders"]), f"{g['matched']} of {g['stored_in_window']}, {secs:.1f} s")
-check("files outside the site are refused", get("/store.mjs")[0] == 404 and get("/assets/..%2f..%2fapp.mjs")[0] == 404)
+for path in ("/store.mjs", "/assets/..%2f..%2fapp.mjs", "/%2e%2e/app.mjs"):
+    code, body, _, _ = get(path)
+    check(f"refused: {path}", 400 <= code < 500 and "import" not in body, code)
 print("site:", url)
 sys.exit(1 if bad else 0)
