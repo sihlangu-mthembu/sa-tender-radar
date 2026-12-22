@@ -1,7 +1,7 @@
 {
- "run_id": "20261222T233548",
- "pipeline_status": "NotStarted",
- "reason": "No SageMaker instance quota in this account for the candidate types",
+ "run_id": "20261222T233834",
+ "pipeline_status": "Succeeded",
+ "ran_on": "GitHub Actions, same steps and data; SageMaker had no machine quota",
  "no_quota": {
   "training": [
    "ml.m5.large",
@@ -27,5 +27,91 @@
    "ml.m4.xlarge"
   ]
  },
- "region": "eu-north-1"
+ "evaluation": {
+  "metrics": {
+   "accuracy": 0.7923,
+   "macro_f1": 0.7345,
+   "majority_baseline_accuracy": 0.6702,
+   "majority_baseline_macro_f1": 0.2675,
+   "lift_over_baseline": 0.1221
+  },
+  "macro_f1_95": [
+   0.688,
+   0.781
+  ],
+  "model_comparison": [
+   {
+    "model": "words, logistic regression C=1",
+    "macro_f1": 0.6748,
+    "worst_fold": 0.632
+   },
+   {
+    "model": "words and letters, logistic regression C=4",
+    "macro_f1": 0.6662,
+    "worst_fold": 0.636
+   },
+   {
+    "model": "words, logistic regression C=4",
+    "macro_f1": 0.6607,
+    "worst_fold": 0.6076
+   },
+   {
+    "model": "words, naive Bayes",
+    "macro_f1": 0.6569,
+    "worst_fold": 0.5906
+   }
+  ],
+  "new_buyers": {
+   "rows": 66,
+   "accuracy": 0.7424
+  },
+  "test_rows": 467,
+  "train_rows": 1929,
+  "majority_class": "services",
+  "top_confusions": [
+   {
+    "buyer_chose": "services",
+    "model_said": "goods",
+    "count": 27
+   },
+   {
+    "buyer_chose": "works",
+    "model_said": "services",
+    "count": 24
+   },
+   {
+    "buyer_chose": "services",
+    "model_said": "works",
+    "count": 24
+   },
+   {
+    "buyer_chose": "goods",
+    "model_said": "services",
+    "count": 15
+   },
+   {
+    "buyer_chose": "goods",
+    "model_said": "works",
+    "count": 4
+   },
+   {
+    "buyer_chose": "works",
+    "model_said": "goods",
+    "count": 3
+   }
+  ]
+ },
+ "registered_model": null,
+ "flagged_tenders": 4,
+ "drift": {
+  "category_mix_psi": 0.016,
+  "prediction_mix_psi": 0.004,
+  "unseen_words_pct": 6.9,
+  "new_buyers_pct": 14.1,
+  "verdict": "steady"
+ },
+ "quality_bar": {
+  "min_macro_f1": 0.5,
+  "must_beat_majority_baseline": true
+ }
 }
