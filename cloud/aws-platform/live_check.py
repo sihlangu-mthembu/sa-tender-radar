@@ -10,7 +10,6 @@ import urllib.request
 import boto3
 from botocore.config import Config
 
-DAYS = 14 if "--backfill" in sys.argv else 1
 url = boto3.client("cloudformation").describe_stacks(StackName="ai-tender-radar")["Stacks"][0]["Outputs"][0]["OutputValue"]
 bad = []
 
@@ -30,7 +29,12 @@ def get(path):
 
 
 lam = boto3.client("lambda", config=Config(read_timeout=890, retries={"max_attempts": 0}))
-r = lam.invoke(FunctionName="ai-tender-radar-collector", Payload=json.dumps({"days_back": DAYS}))
+if "--backfill" in sys.argv:          # two months, oldest first, ten days at a time
+    for start in range(63, 3, -10):
+        r = lam.invoke(FunctionName="ai-tender-radar-collector", Payload=json.dumps({"days_back": start, "days_until": start - 9}))
+        old = json.loads(r["Payload"].read())
+        print(f"days {start} to {start - 9} ago:", old.get("Saved", old), "saved,", old.get("NotTenders"), "letters,", old.get("SkippedPages"), "pages missed", flush=True)
+r = lam.invoke(FunctionName="ai-tender-radar-collector", Payload=json.dumps({"days_back": 3}))
 run = json.loads(r["Payload"].read())
 check("the collector ran", "FunctionError" not in r, json.dumps({k: v for k, v in run.items() if k not in ('unplaced', 'letters')})[:500])
 print("no province:", json.dumps(run.get("unplaced")), "\nleft out:", json.dumps(run.get("letters"), indent=0))

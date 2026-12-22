@@ -35,7 +35,7 @@ async function fetchReleases(inputs: any): Promise<any[]> {
   const fmt = (d: Date) => d.toISOString().slice(0, 10);
   const all: any[] = [];
   // Query one day at a time: smaller requests fail less often on this API
-  for (let d = daysBack; d >= 0; d--) {
+  for (let d = daysBack; d >= Number(inputs.days_until ?? 0); d--) {
     const day = fmt(new Date(Date.now() - d * 86400000));
     let failures = 0;
     for (let page = 1; page <= maxPages; page++) {

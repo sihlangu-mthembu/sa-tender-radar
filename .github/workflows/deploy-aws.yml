@@ -13,8 +13,9 @@ concurrency: deploy-aws
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 100
     env:
+      BACKFILL: ${{ contains(github.event.head_commit.message, '[backfill]') && '--backfill' || '' }}
       GO: ${{ vars.AWS_DEPLOY_ROLE_ARN != '' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy]')) }}
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +53,7 @@ jobs:
             fi
           }
           if aws cloudformation describe-stacks --stack-name ai-tender-radar >/dev/null 2>&1; then
-            deploy true; python cloud/aws-platform/live_check.py
+            deploy true; python cloud/aws-platform/live_check.py $BACKFILL
           else        # first time: data first, then the alarms that expect it
             deploy false; python cloud/aws-platform/live_check.py --backfill; deploy true
           fi

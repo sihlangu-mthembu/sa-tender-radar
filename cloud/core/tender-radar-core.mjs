@@ -20,7 +20,7 @@ async function fetchReleases(inputs) {
   const maxPages = Number(inputs.max_pages ?? 20);
   const fmt = (d) => d.toISOString().slice(0, 10);
   const all = [];
-  for (let d = daysBack; d >= 0; d--) {
+  for (let d = daysBack; d >= Number(inputs.days_until ?? 0); d--) {
     const day = fmt(new Date(Date.now() - d * 864e5));
     let failures = 0;
     for (let page = 1; page <= maxPages; page++) {
