@@ -143,7 +143,7 @@ Resources:
       StageName: $default
       AutoDeploy: true
       DefaultRouteSettings: {ThrottlingRateLimit: 5, ThrottlingBurstLimit: 15}      # protects the account's 10 functions at a time
-      AccessLogSettings: {DestinationArn: !GetAtt AccessLogs.Arn, Format: '{"time":"$context.requestTime","path":"$context.path","status":"$context.status","ms":"$context.responseLatency"}'}
+      AccessLogSettings: {DestinationArn: !GetAtt AccessLogs.Arn, Format: '{"id":"$context.requestId","time":"$context.requestTime","path":"$context.path","status":"$context.status","ms":"$context.responseLatency"}'}
   ApiMayInvoke:
     Type: AWS::Lambda::Permission
     Properties: {FunctionName: !Ref Web, Action: "lambda:InvokeFunction", Principal: apigateway.amazonaws.com, SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/*"}
