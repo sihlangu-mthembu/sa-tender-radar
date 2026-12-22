@@ -36,9 +36,12 @@ The same 43 checks also run in promptfoo ([`promptfoo/`](promptfoo/)), on record
 `QA_MODE=live`. Every AWS run ends with an evaluation gate ([`bedrock/eval_gate.py`](bedrock/eval_gate.py)) that fails
 below 85% correct, 80% refused, or any invalid citation or leaked attack.
 
-**Category check** ([`results/sagemaker.json`](results/sagemaker.json)): accuracy 76.9% vs 67.3% for always guessing the
-commonest class; macro F1 0.58 on 147 held-out tenders. Registered as *PendingManualApproval*: a person approves a model
-version before it is used. 7 of 408 recent tenders flagged at >= 0.8 confidence.
+**Category check** ([`results/sagemaker.json`](results/sagemaker.json), 22 December 2026): accuracy 79.2% vs 67.0% for
+always guessing the commonest class; macro F1 0.73 (95% range 0.69 to 0.78) on 467 later tenders, and 74.2% accuracy on
+buyers it had never seen. 4 of 467 recent tenders flagged at >= 0.8 confidence; drift check: steady. This run used the
+pipeline's own steps on GitHub Actions, because the new AWS account has no SageMaker machine quota yet, so no model is
+registered from it. An earlier version (147 test tenders, 76.9% accuracy) ran as a SageMaker Pipeline and was registered as
+*PendingManualApproval*. The two scores are not comparable: the labels and the test set changed.
 
 ## Safety controls
 - Code rejects any citation the agent did not retrieve; a question with no supporting passage gets a fixed "couldn't
