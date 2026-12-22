@@ -272,6 +272,8 @@ const code = async (inputs) => {
       notice_type: noticeType(text),
       delivery_location: t.deliveryLocation || "",
       procurement_category: procurementCategory(t, text, cats),
+      buyer_category: lc(t.mainProcurementCategory),
+      // exactly what the buyer chose; the line above adds our own rules
       procurement_method: t.procurementMethodDetails || t.procurementMethod || "",
       industry_primary: industries[0] || "Other",
       industries_all: industries.join("; "),

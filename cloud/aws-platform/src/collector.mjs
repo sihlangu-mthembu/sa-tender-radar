@@ -6,7 +6,7 @@ import { clamp, save, saveRun } from './store.mjs';
 const KEEP = ['tender_id', 'reference', 'ocid', 'title', 'buyer', 'buyer_type', 'province', 'procurement_category',
   'industry_primary', 'industries_all', 'cidb_grade', 'value_zar', 'value_band', 'published', 'closing_date',
   'briefing_compulsory', 'briefing_date', 'briefing_venue', 'requirement_flags', 'document_count', 'documents',
-  'first_document_url', 'source_url', 'description', 'notice_type'];
+  'first_document_url', 'source_url', 'description', 'notice_type', 'buyer_category'];
 
 export function toItems(rows, runDate, now = new Date().toISOString()) {
   const items = new Map();
