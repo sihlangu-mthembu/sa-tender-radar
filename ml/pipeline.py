@@ -88,7 +88,7 @@ if not PROC_INSTANCE:
                "reason": "No SageMaker instance quota in this account for the candidate types",
                "no_quota": {"training": TRAIN_NO_QUOTA, "processing": PROC_NO_QUOTA}, "region": REGION},
               open("results/sagemaker.json", "w"), indent=1)
-    sys.exit(1)
+    sys.exit(3)      # the workflow then runs the same steps without SageMaker
 
 session = PipelineSession(boto_session=boto3.Session(region_name=REGION), default_bucket=BUCKET,
                           default_bucket_prefix="sagemaker")

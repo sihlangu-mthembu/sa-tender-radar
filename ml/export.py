@@ -80,6 +80,10 @@ if __name__ == "__main__":
     s3 = boto3.client("s3")
     for name, rows in (("train", train), ("test", test), ("score", score)):
         s3.put_object(Bucket=bucket, Key=f"{prefix}/{name}/{name}.csv", Body=to_csv(rows))
+        local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", name)
+        os.makedirs(local, exist_ok=True)
+        with open(f"{local}/{name}.csv", "wb") as f:
+            f.write(to_csv(rows))
     os.makedirs("results", exist_ok=True)
     json.dump(stats, open("results/sagemaker_data.json", "w"), indent=1)
     print(json.dumps({k: v for k, v in stats.items() if k != "class_counts"}, indent=1))

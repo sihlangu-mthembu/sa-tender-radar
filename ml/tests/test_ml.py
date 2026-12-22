@@ -67,3 +67,13 @@ def test_a_changed_feed_is_called_drift(tmp_path):
         if r["day"] >= "2026-12-05":
             r.update(title="zonke umsebenzi wokwakha indlela " + r["ocid"], buyer_category="works")
     assert run(tmp_path, rows)[1]["drift"]["verdict"] == "retrain and check the feed"
+
+
+def test_the_run_without_sagemaker_says_so_and_registers_nothing(tmp_path):
+    from run_without_sagemaker import main
+    train, test, score, _ = build(items())
+    for name, part in (("train", train), ("test", test), ("score", score)):
+        (tmp_path / "data" / name).mkdir(parents=True); (tmp_path / "data" / name / f"{name}.csv").write_bytes(to_csv(part))
+    main("r1", tmp_path / "data", tmp_path / "out")
+    r = json.loads((tmp_path / "out/sagemaker.json").read_text())
+    assert r["pipeline_status"] == "Succeeded" and "GitHub" in r["ran_on"] and r["registered_model"] is None and r["drift"]

@@ -40,7 +40,9 @@ jobs:
           account=$(aws sts get-caller-identity --query Account --output text); echo "::add-mask::$account"
           run=$(date -u +%Y%m%dT%H%M%S)
           python ml/export.py "s3://ai-tender-ml-$account/runs/$run/data"
-          python ml/pipeline.py "ai-tender-ml-$account" "arn:aws:iam::$account:role/ai-tender-ml" "$run"
+          code=0; python ml/pipeline.py "ai-tender-ml-$account" "arn:aws:iam::$account:role/ai-tender-ml" "$run" || code=$?
+          if [ $code = 3 ]; then echo "::warning::No SageMaker quota yet: running the same steps here"; python ml/run_without_sagemaker.py "$run"
+          elif [ $code != 0 ]; then exit $code; fi
           sed -i "s/$account/ACCOUNT/g" results/sagemaker.json
       - name: Keep the results, pass or fail
         if: always() && env.GO == 'true'
@@ -55,7 +57,7 @@ jobs:
           python - <<'PY'
           import json, sys
           r = json.load(open("results/sagemaker.json"))
-          print(json.dumps({k: r.get(k) for k in ("pipeline_status", "evaluation", "drift", "trained_in", "flagged_tenders")}, indent=1))
+          print(json.dumps({k: r.get(k) for k in ("pipeline_status", "evaluation", "drift", "trained_in", "ran_on", "flagged_tenders")}, indent=1))
           bad = r["pipeline_status"] != "Succeeded" or (r.get("drift") or {}).get("verdict", "").startswith("retrain")
           sys.exit(1 if bad else 0)
           PY
