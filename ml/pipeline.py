@@ -1,4 +1,4 @@
-"""SageMaker Pipeline: train -> evaluate -> gate -> register (model registry) -> score recent tenders.
+"""SageMaker Pipeline (new account, December 2026): train -> evaluate -> gate -> register (model registry) -> score recent tenders.
 
     Train (sklearn container) ─► Evaluate on newest tenders ─► Gate: macro F1 >= 0.5 and beats the majority baseline
                                                                    ├─ pass ─► Register (PendingManualApproval) ─► Score recent tenders
