@@ -1,12 +1,12 @@
 {
- "scored": 467,
- "flagged": 4,
+ "scored": 296,
+ "flagged": 3,
  "threshold": 0.8,
  "drift": {
-  "category_mix_psi": 0.016,
-  "prediction_mix_psi": 0.004,
-  "unseen_words_pct": 6.9,
-  "new_buyers_pct": 14.1,
+  "category_mix_psi": 0.007,
+  "prediction_mix_psi": 0.002,
+  "unseen_words_pct": 6.7,
+  "new_buyers_pct": 14.2,
   "verdict": "steady"
  },
  "tenders": [
@@ -17,7 +17,7 @@
    "buyer": "Pick it up",
    "buyer_chose": "goods",
    "text_suggests": "works",
-   "confidence": 0.936
+   "confidence": 0.948
   },
   {
    "ocid": "ocds-9t57fa-182649",
@@ -26,7 +26,7 @@
    "buyer": "Department of Agriculture, Land Reform & Rural Development",
    "buyer_chose": "goods",
    "text_suggests": "works",
-   "confidence": 0.888
+   "confidence": 0.89
   },
   {
    "ocid": "ocds-9t57fa-182362",
@@ -35,16 +35,7 @@
    "buyer": "National Health Laboratory Service",
    "buyer_chose": "goods",
    "text_suggests": "services",
-   "confidence": 0.823
-  },
-  {
-   "ocid": "ocds-9t57fa-182037",
-   "day": "2026-12-11",
-   "title": "APPOINTMENT OF A CONTRACTOR FOR ROOF REPAIRS, WATERPROOFING, ELECTRICAL, PLUMBING AND ASSOCIATED BUILDING REFURBISHMENT WORKS AT THE ECRDA OFFICE",
-   "buyer": "Eastern Cape Rural Development Agency",
-   "buyer_chose": "services",
-   "text_suggests": "works",
-   "confidence": 0.808
+   "confidence": 0.836
   }
  ]
 }

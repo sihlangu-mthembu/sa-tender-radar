@@ -1,19 +1,19 @@
 {
- "tenders": 3363,
- "usable_text": 3299,
- "labelled": 2403,
+ "tenders": 3370,
+ "usable_text": 3306,
+ "labelled": 2408,
  "classes": 3,
  "class_counts": {
-  "services": 1514,
-  "goods": 472,
+  "services": 1518,
+  "goods": 473,
   "works": 417
  },
  "dropped_rare_classes": [],
- "train": 1929,
- "repeats_removed_from_test": 7,
- "test": 467,
- "split_day": "2026-12-10",
+ "train": 2103,
+ "repeats_removed_from_test": 9,
+ "test": 296,
+ "split_day": "2026-12-14",
  "first_day": "2026-10-24",
- "last_day": "2026-12-22",
- "score": 467
+ "last_day": "2026-12-24",
+ "score": 296
 }
